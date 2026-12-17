@@ -1,0 +1,103 @@
+# Arquitetura proposta
+
+## Limites da decisão
+
+A reconstrução controlada foi aprovada após a H01. O desenho abaixo é uma proposta técnica. Provedor, permissões, versões e regras institucionais ainda precisam de validação.
+
+## Fundação incremental
+
+- **H03-FE** entrega uma interface autônoma com dados fictícios, sem API, autenticação ou banco. Organizar a inicialização e as rotas em `src/app`, a estrutura visual compartilhada em `src/layout` e as telas provisórias em `src/pages`.
+- **H03-BE** entrega uma API mínima com contrato verificável e inicialização independente de armazenamento e interface.
+- **H03-DB** integra persistência ao backend em ambiente isolado autorizado. Só então avaliar a integração completa com identidade em H04 e o primeiro cadastro em H05.
+
+### Matriz candidata para H03-FE
+
+Consulta aos metadados públicos do [registro npm](https://registry.npmjs.org/) durante o PROMPT 003. Node.js 24.22.3 foi observado no ambiente. As faixas declaradas em `engines` e `peerDependencies` permitem a combinação direta abaixo. A resolução transitiva, o build e a execução ainda precisam ser demonstrados.
+
+| Finalidade | Versões candidatas | Verificação |
+|---|---|---|
+| Interface | React e React DOM 19.3.1, React Router 8.5.5 | O roteador exige Node ≥22.22 e React e React DOM ≥19.2.7 |
+| Tipos | @types/react 19.3.4 e @types/react-dom 19.3.0 | Os tipos do DOM aceitam os tipos React 19.3.x |
+| Build | Vite 8.4.4 e @vitejs/plugin-react 6.3.1 | O plugin requer Vite 8 e ambos aceitam Node 24 |
+| Estilos | tailwindcss e @tailwindcss/vite 4.3.5 | O plugin aceita Vite 8 |
+| Análise | TypeScript 6.0.3 em modo estrito, ESLint 10.17.0 e typescript-eslint 8.76.0 | O adaptador aceita ESLint 10 e TypeScript ≥4.8.4 e <6.1.0, excluindo 7.0.2 |
+| Testes | Vitest 5.1.2 e jsdom 31.3.0 | Vitest aceita Vite 8. O jsdom exige ao menos Node 24.15 na série 24 |
+| Interface em teste | @testing-library/react 16.3.3 e @testing-library/dom 10.4.2 | A biblioteca para React aceita React 19 e requer DOM 10 |
+
+Após autorização, reconferir metadados e avisos de segurança, fixar versões e gerar o lockfile. Validar instalação reproduzível, tipos, lint, testes e build conforme o [plano de testes](TEST_PLAN.md). Uma eventual fonte histórica deve passar por avaliação separada.
+
+## Organização
+
+Propor um monólito modular Java com Spring Boot e uma interface React. Uma única aplicação de backend simplifica transações e operação inicial. O custo é compartilhar recursos e ciclos de implantação. Reavaliar a separação de processamento de sinais quando houver medidas de carga.
+
+```mermaid
+flowchart LR
+  U[Usuário] --> Web[React e TypeScript]
+  Web -->|HTTPS e JSON| API[API Spring Boot]
+  API --> A[Assets e Network]
+  API --> T[Tickets e Maintenance]
+  API --> L[Map, Reports, Analytics e Knowledge]
+  API --> E[Monitor, Events e Integrations]
+  T -->|Consulta por ID| A
+  L -->|Consultas autorizadas| A
+  E -->|Referência de ativo| A
+  A --> DB[(PostgreSQL)]
+  T --> DB
+  L --> DB
+  E --> DB
+```
+
+Os agrupamentos facilitam a leitura. Cada subsistema do [catálogo](../CONTEXTO.md) mantém fronteira própria. Assets responde pela identidade do equipamento, Network pelas relações de rede e Monitor pelas leituras. Events registra ocorrências. Tickets controla o atendimento e Maintenance as intervenções. Map, Reports e Analytics usam consultas autorizadas. Knowledge mantém procedimentos e Integrations adapta fontes externas.
+
+## Camadas por módulo
+
+| Camada | Responsabilidade |
+|---|---|
+| Interface HTTP | Validar formato, converter entradas e saídas e traduzir erros |
+| Aplicação | Autorizar o caso de uso, coordenar módulos e delimitar transações |
+| Domínio | Aplicar invariantes e transições permitidas |
+| Infraestrutura | Implementar persistência JPA e adaptadores externos |
+
+O frontend organiza rotas e formulários por capacidade. A validação local orienta o usuário. O servidor repete as verificações relevantes e decide o acesso. Módulos chamam contratos públicos internos e evitam importar repositórios ou entidades alheios.
+
+## Exemplo de abertura de chamado
+
+```mermaid
+sequenceDiagram
+  participant UI as Interface
+  participant T as Tickets
+  participant A as Assets
+  participant DB as PostgreSQL
+  UI->>T: Solicitar abertura com ID do ativo
+  T->>T: Verificar identidade e permissão
+  alt Acesso negado
+    T-->>UI: Recusar sem expor dados do ativo
+  else Acesso permitido
+    T->>A: Consultar ativo no escopo autorizado
+    A-->>T: Resultado da consulta
+    alt Ativo elegível
+      T->>DB: Gravar chamado e histórico na mesma transação
+      DB-->>T: Confirmar gravação
+      T-->>UI: Retornar identificador e estado inicial
+    else Ativo indisponível
+      T-->>UI: Rejeitar sem gerar chamado
+    end
+  end
+```
+
+## Contratos, persistência e identidade
+
+- Propor API REST com JSON sobre HTTPS, paginação, filtros explícitos e erros com código estável e identificador de correlação. Documentar o contrato antes de integrar a interface. Evitar expor entidades JPA diretamente.
+- Começar com PostgreSQL compartilhado e tabelas sob responsabilidade de cada módulo. Aplicar unicidade e integridade referencial no banco. Avaliar concorrência entre alteração de ativo e abertura de chamado. Usar Flyway com ordem global de migrações, sem editar migrações já aplicadas. Testar atualização e recuperação em base descartável autorizada.
+- Avaliar provedor institucional via OpenID Connect e Spring Security. Para uso no navegador, considerar sessão de servidor com cookie Secure, HttpOnly e SameSite e proteção CSRF nas escritas. Validar expiração e encerramento. Autorizar por ação e objeto, com negação por padrão. Auditar ator, ação, instante, referência e resultado, sujeitos à política de retenção.
+
+## Decisões pendentes e riscos
+
+Manter em aberto a obrigatoriedade de chamado em Maintenance e a origem manual em Events. As decisões D01 e D02 do [contexto](../CONTEXTO.md) afetam contratos, validações e vínculos persistidos.
+
+| Decisão | Risco | Evidência necessária |
+|---|---|---|
+| Avaliar eventual cópia da CORE-004 e validar versões | Incompatibilidade ou retrabalho | Fonte, manifestos, lockfiles e testes reproduzidos |
+| Definir identidade, escopos e auditoria | Acesso indevido a ativos e mapas | Matriz aprovada e regras de classificação e retenção |
+| Definir ingestão e consultas | Leituras antigas tratadas como atuais ou sobrecarga | Volumes, frequência, metas e tolerância a atrasos |
+| Definir operação e recuperação | Perda de histórico ou indisponibilidade | Política de backup e ensaio de restauração |
