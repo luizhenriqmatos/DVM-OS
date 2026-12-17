@@ -4,7 +4,7 @@ Plataforma em planejamento para apoiar a Diretoria de Videomonitoramento da Bahi
 
 ## Estado atual
 
-**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. Esta entrega abrange documentação e seu primeiro versionamento local. A implementação depende de autorização por etapa.
+**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend está em revisão com 11 páginas provisórias, busca local e navegação responsiva. Não há autenticação, API ou banco.
 
 Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` configurada como padrão, sem branches, commits ou conteúdo disponíveis. A consulta a `core-001` retornou 404. A cópia local em `work` tinha zero objetos Git. A CORE-004 pode existir fora dos locais investigados. Se surgir uma cópia, conferir a origem antes de decidir sobre reaproveitamento.
 
@@ -20,7 +20,29 @@ Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` 
 
 1. Leia [CONTEXTO.md](CONTEXTO.md) para revisar usuários, requisitos e os 11 subsistemas candidatos.
 2. Consulte [AGENTS.md](AGENTS.md) antes de qualquer intervenção.
-3. Consulte a [matriz técnica proposta](docs/ARCHITECTURE.md) para a H03-FE. Ainda não há aplicação, dependências instaladas pelo projeto ou comandos de execução validados.
+3. Consulte a [matriz técnica proposta](docs/ARCHITECTURE.md) para a H03-FE. O lockfile fixa a árvore instalada.
 4. Revise o [backlog](docs/BACKLOG.md) e o [plano de testes](docs/TEST_PLAN.md) com Luiz Henrique. A próxima fase exige autorização expressa.
 
 Use somente exemplos fictícios. Não inclua informações operacionais nos documentos, testes ou registros de execução.
+
+## Executar o frontend
+
+Ambiente verificado com Node.js 24.22.3 e npm 11.19.1. Na raiz do repositório, execute:
+
+```sh
+cd frontend
+npm ci
+npm run dev
+```
+
+Abra o endereço local exibido pelo Vite. Se o cache padrão não for gravável, use `npm ci --cache /tmp/dvm-cache` no ambiente Linux. Em outro terminal, dentro de `frontend/`, valide a entrega:
+
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run preview
+```
+
+O preview serve a pasta gerada `dist/` localmente. Para testar, pesquise por “manutenção”, abra a página e retorne ao início. Uma URL desconhecida exibe a página 404 da interface. Não há dados operacionais.

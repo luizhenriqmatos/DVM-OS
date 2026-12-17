@@ -1,0 +1,99 @@
+@import "tailwindcss";
+
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: #f4f7fb;
+  color: #13263e;
+  --rail: 248px;
+}
+button { cursor:pointer }
+:focus-visible { outline: 3px solid #099de7; outline-offset: 3px }
+.skip { position:fixed; top:-6rem; background:white; padding:12px; z-index:5 }
+.skip:focus { top:5px }
+.rail {
+  background:#0c1e35; color:#c2d1e4; width:var(--rail); height:100dvh;
+  overflow:auto; display:flex; flex-direction:column; padding:0 16px;
+}
+aside.rail { position:fixed; inset:0 auto 0 0 }
+.brand { min-height:82px; padding:0 12px; font-size:23px; font-weight:750; color:white; letter-spacing:-.6px }
+nav a {
+  display:flex; align-items:center; gap:14px; padding:0 14px; height:clamp(41px,5.3vh,52px);
+  font-size:14px; font-weight:500; border-radius:8px;
+}
+nav svg { width:19px; stroke-width:1.7 }
+nav a:hover { background:#19314e }
+nav .active { color:white; background:#164372; box-shadow:inset 3px 0 #47d4ff }
+.active svg { color:#62ddff }
+.eyebrow { text-transform:uppercase; font-weight:700; font-size:11px; letter-spacing:1.65px }
+nav p { margin:28px 14px 10px; color:#90a7c3 }
+.version { margin-top:22px; padding:20px 14px; border-top:1px solid #243951; font-size:12px; color:#9cb2cd }
+.version span { float:right }
+.workspace { margin-left:var(--rail) }
+.collapsed aside { display:none }
+.collapsed .workspace { margin:0 }
+dialog { max-height:none; max-width:100%; margin:0 }
+dialog::backdrop { background:#08182f99 }
+body:has(dialog[open]) { overflow:hidden }
+header { background:white; border-bottom:1px solid #dfe6ef; height:68px; padding:0 3.6%; font-size:14px; color:#53677f }
+header button { padding:6px }
+main { margin:auto; max-width:1440px; padding:30px 3.6% 48px; outline:none!important }
+.hero {
+  position:relative; overflow:hidden; border-radius:16px; color:#d3e8ff;
+  background:linear-gradient(110deg,#102d55,#124e95 70%,#0963ac);
+  padding:36px; font-size:15px;
+}
+.hero p,.hero h1 { position:relative }
+.hero .eyebrow { color:#85e4ff }
+.hero .eyebrow::before { content:""; display:inline-block; width:24px; height:2px; vertical-align:middle; margin-right:10px; background:#50d5ff }
+h1 { font-size:clamp(26px,2.6vw,40px); font-weight:700; letter-spacing:-.035em; line-height:1.2; margin:12px 0 9px }
+.hero h1 { color:white }
+.orbit { position:absolute; height:100%; right:0; top:0 }
+.toolbar { margin:30px 0 18px }
+h2 { font-size:21px; font-weight:700; letter-spacing:-.5px }
+h2 span { color:#2055a5; font-size:13px; background:#e0ebff; padding:3px 9px; border-radius:16px }
+label { background:white; border:1px solid #d5dfeb; border-radius:9px; padding:10px 14px; color:#586b82; font-size:14px; width:268px }
+label:focus-within { outline:2px solid #167ddb }
+input { min-width:0; width:100%; outline:none!important }
+input::placeholder { color:#65758a }
+.cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
+.card,.message {
+  position:relative; padding:22px; background:white; border:1px solid #dfe6ef;
+  border-radius:14px; box-shadow:0 2px 4px #18376106;
+}
+.card:hover,.card:focus-visible { border-color:#78affb; box-shadow:0 5px 15px #16458112 }
+.arrow { position:absolute; top:22px; right:21px; color:#778ba4 }
+.card:hover .arrow { color:#1766da }
+.tile { display:grid; place-items:center; width:46px; height:46px; border-radius:12px }
+.blue { background:#e6efff; color:#2165da }
+.purple { background:#f0eaff; color:#7440d6 }
+.teal { background:#dbf7f6; color:#008684 }
+.green { background:#def7eb; color:#098253 }
+.orange { background:#fff0dd; color:#c75b0b }
+.pink { background:#ffe7ee; color:#ce3862 }
+h3 { font-weight:700; font-size:18px; margin:16px 0 3px; letter-spacing:-.4px }
+.card p,.message p { font-size:14px; color:#586c84 }
+.message a,.message button { display:inline-block; margin-top:22px; color:#1759ba; text-decoration:underline }
+@media(max-width:1023px) {
+  aside.rail { display:none }
+  .workspace { margin:0 }
+}
+@media(max-width:1100px) {
+  .orbit { right:-60px; opacity:.65 }
+}
+@media(max-width:760px) {
+  .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  .hero { padding:24px }
+  .orbit { opacity:.2 }
+  .hero .eyebrow { font-size:10px; letter-spacing:1px }
+  .hero .eyebrow::before { display:none }
+}
+@media(max-width:560px) {
+  header { font-size:13px; height:60px; gap:8px }
+  main { padding:18px 16px }
+  .toolbar { margin:22px 0 14px; gap:12px }
+  label { width:100% }
+  .cards { grid-template-columns:1fr }
+  .card { padding:18px 40px 18px 80px }
+  .card .tile { position:absolute; left:18px; top:calc(50% - 23px) }
+  h3 { margin:0; font-size:17px }
+}

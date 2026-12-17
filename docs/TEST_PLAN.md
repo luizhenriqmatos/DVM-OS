@@ -2,7 +2,7 @@
 
 ## Estratégia
 
-Validar primeiro as regras isoladas, depois os contratos entre componentes e, por fim, o fluxo completo de atendimento. Usar dados sintéticos determinísticos, usuários de teste com escopos distintos e relógio controlado para leituras e períodos. A [matriz de ferramentas](ARCHITECTURE.md) é candidata. Este plano não autoriza instalação, criação de banco ou execução de serviços.
+Validar primeiro as regras isoladas, depois os contratos entre componentes e, por fim, o fluxo completo de atendimento. Usar dados sintéticos determinísticos, usuários de teste com escopos distintos e relógio controlado para leituras e períodos. A [matriz do frontend](ARCHITECTURE.md) foi validada na H03-FE. Este plano não autoriza instalação, criação de banco ou execução de serviços.
 
 ## Aceite independente de H03-FE
 
@@ -44,6 +44,16 @@ A contagem histórica de 19 testes não define a meta. Uma simulação de DOM n�
 3. Para alterações persistentes, verificar migração, integridade e recuperação. Para mudanças de acesso, comprovar decisões de permissão e recusa no servidor. Bloquear entrega com exposição de dados ou perda de histórico.
 4. Registrar revisão, ambiente, comandos, quantidades aprovadas, falhas, casos ignorados e não executados, além de evidências sanitizadas. Repetir casos afetados após correções.
 
-## Situação no PROMPT 003
+## Histórico do PROMPT 003
 
 Sem suíte disponível na inspeção. Os 19 testes citados na CORE-004 permanecem sem comprovação. A H01 foi aceita por Luiz Henrique. Nesta etapa, conferir links, IDs, dependências, arquivos preparados, ausência de segredos e dados operacionais e estado Git. Nenhum teste de aplicação foi executado.
+
+## Evidências do PROMPT 004-B
+
+Em `frontend/`, com Node 24.22.3 e npm 11.19.1, executar os [comandos do README](../README.md).
+
+- FE01 · `npm ci --cache /tmp/dvm-cache` reinstalou 191 pacotes. Vite iniciou a central sem backend.
+- FE02 e FE03 · A suíte verificou os 11 destinos, indicação de rota ativa e retorno da rota inválida. No Chromium, abrir Assets, recarregar, voltar e avançar preservou a navegação. A versão compilada também retornou da página 404.
+- FE04 · Em Chromium a 360 × 800 e 1280 × 800, a central não apresentou rolagem horizontal. Em tela pequena, Enter abriu o menu e Escape devolveu o foco ao botão. Em tela larga, o menu recolheu e reabriu. Repetir em desenvolvimento e no preview. Não houve requisições externas observadas nesse fluxo.
+- FE05 · `npm run typecheck`, `npm run lint` e `npm run build` terminaram com sucesso. A versão compilada abriu com estilos no preview.
+- FE06 · `npm test` executou 17 testes com Vitest e Testing Library, todos aprovados. Inclui busca, estado vazio e erro recuperável. O jsdom simula os métodos de diálogo. A verificação complementar com Playwright e Chromium do ambiente foi realizada separadamente, fora da suíte npm.

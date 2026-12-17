@@ -2,19 +2,19 @@
 
 ## Limites da decisão
 
-A reconstrução controlada foi aprovada após a H01. O desenho abaixo é uma proposta técnica. Provedor, permissões, versões e regras institucionais ainda precisam de validação.
+A reconstrução controlada foi aprovada após a H01. O desenho abaixo é uma proposta técnica. Provedor, permissões, versões do backend e regras institucionais ainda precisam de validação.
 
 ## Fundação incremental
 
-- **H03-FE** entrega uma interface autônoma com dados fictícios, sem API, autenticação ou banco. Organizar a inicialização e as rotas em `src/app`, a estrutura visual compartilhada em `src/layout` e as telas provisórias em `src/pages`.
+- **H03-FE** entrega uma interface autônoma com dados fictícios, sem API, autenticação ou banco. A estrutura organiza a inicialização e as rotas em `src/app`, a estrutura visual compartilhada em `src/layout` e as telas provisórias em `src/pages`.
 - **H03-BE** entrega uma API mínima com contrato verificável e inicialização independente de armazenamento e interface.
 - **H03-DB** integra persistência ao backend em ambiente isolado autorizado. Só então avaliar a integração completa com identidade em H04 e o primeiro cadastro em H05.
 
-### Matriz candidata para H03-FE
+### Matriz instalada na H03-FE
 
-Consulta aos metadados públicos do [registro npm](https://registry.npmjs.org/) durante o PROMPT 003. Node.js 24.22.3 foi observado no ambiente. As faixas declaradas em `engines` e `peerDependencies` permitem a combinação direta abaixo. A resolução transitiva, o build e a execução ainda precisam ser demonstrados.
+Consulta aos metadados públicos do [registro npm](https://registry.npmjs.org/) durante o PROMPT 003. Node.js 24.22.3 foi observado no ambiente. As faixas declaradas em `engines` e `peerDependencies` permitem a combinação direta abaixo. O PROMPT 004-B confirmou a árvore direta com npm ls, a reinstalação pelo lockfile, os testes e o build.
 
-| Finalidade | Versões candidatas | Verificação |
+| Finalidade | Versões instaladas | Verificação |
 |---|---|---|
 | Interface | React e React DOM 19.3.1, React Router 8.5.5 | O roteador exige Node ≥22.22 e React e React DOM ≥19.2.7 |
 | Tipos | @types/react 19.3.4 e @types/react-dom 19.3.0 | Os tipos do DOM aceitam os tipos React 19.3.x |
@@ -24,7 +24,11 @@ Consulta aos metadados públicos do [registro npm](https://registry.npmjs.org/) 
 | Testes | Vitest 5.1.2 e jsdom 31.3.0 | Vitest aceita Vite 8. O jsdom exige ao menos Node 24.15 na série 24 |
 | Interface em teste | @testing-library/react 16.3.3 e @testing-library/dom 10.4.2 | A biblioteca para React aceita React 19 e requer DOM 10 |
 
-Após autorização, reconferir metadados e avisos de segurança, fixar versões e gerar o lockfile. Validar instalação reproduzível, tipos, lint, testes e build conforme o [plano de testes](TEST_PLAN.md). Uma eventual fonte histórica deve passar por avaliação separada.
+Os ícones locais de lucide-react 1.94.0 mantêm a navegação consistente sem fontes ou imagens externas. A identidade visual é provisória.
+
+Em `frontend/src`, `main.tsx` inicia o BrowserRouter. O catálogo de `app/catalog.ts` alimenta menu, busca e rotas de `app/routes`. Cada nome gera um caminho em minúsculas, como `/assets`. Uma página compartilhada com carregamento sob demanda evita duplicar onze telas provisórias. O servidor que hospedar a aplicação precisará encaminhar URLs internas para `index.html`.
+
+O layout usa diálogo nativo abaixo de 1024 px para controlar foco e Escape. A pasta `components` guarda a ilustração SVG e o tratamento de erros de renderização. A pasta `styles` reúne CSS e Tailwind. A suíte de `test` usa jsdom e requer validação visual complementar em navegador. Ver [plano de testes](TEST_PLAN.md).
 
 ## Organização
 

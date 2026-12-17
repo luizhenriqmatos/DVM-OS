@@ -24,7 +24,7 @@ P0 identifica pré-requisitos, P1 o primeiro fluxo, P2 extensões e P3 evoluçã
 | Base | H01 · Investigar a CORE-004 | P0 | Autorização de Luiz Henrique | Git local sem objetos, remoto vazio na H01 e histórico sem comprovação. Luiz Henrique aprovou a reconstrução controlada no PROMPT 003 | Concluída |
 | Base | H02 · Como gestor, quero definir quem pode consultar e alterar ativos e chamados | P0 | H01 | Validar matriz por ação e escopo, classificação dos campos e casos de negação com os responsáveis | Proposta |
 | Base | H03 · Como desenvolvedor, quero reproduzir as fundações técnicas | P0 | H01 | Concluir e registrar separadamente os três incrementos abaixo, com versões e comandos reproduzíveis | Proposta |
-| Interface | H03-FE · Como usuário, quero navegar pela estrutura inicial | P0 | H01, autorização técnica | Demonstrar FE01–FE06 do plano de testes sem API ou banco, com lockfile e instruções verificadas | Proposta |
+| Interface | H03-FE · Como usuário, quero navegar pela estrutura inicial | P0 | H01, autorização técnica | Demonstrar FE01–FE06 do plano de testes sem API ou banco, com lockfile e instruções verificadas | Em revisão |
 | API | H03-BE · Como desenvolvedor, quero validar a API isolada | P0 | H01, autorização técnica | Compilar, iniciar sem banco ou frontend e verificar resposta HTTP 200 com JSON de estado sem dados internos e 404 para rota desconhecida | Proposta |
 | Dados | H03-DB · Como desenvolvedor, quero evoluir o esquema de forma reproduzível | P0 | H03-BE, autorização para banco isolado | Migrar base vazia, reaplicar sem mudanças e testar gravação, leitura e reversão transacional com dados fictícios | Proposta |
 | Acesso | H04 · Como usuário, quero acessar apenas recursos autorizados | P0 | H02, H03, provedor definido | Validar acesso permitido, sessão expirada e recusa de consulta e escrita fora do escopo, com auditoria | Proposta |
@@ -41,4 +41,4 @@ P0 identifica pré-requisitos, P1 o primeiro fluxo, P2 extensões e P3 evoluçã
 
 ## Sequência recomendada
 
-Recomenda-se H03-FE como próximo incremento técnico. H02 pode ser avaliada separadamente antes de H04. H03-BE independe da interface. A conclusão de H03 exige os três incrementos. Validar H05 e H06 antes de priorizar extensões. Consultar o [plano de testes](TEST_PLAN.md) e as [decisões pendentes](../CONTEXTO.md).
+No PROMPT 004-B, Luiz Henrique autorizou a H03-FE. A história passou de Proposta para Autorizada, Em andamento e Em revisão após 17 testes, build e verificação no Chromium. Aguardando aceite de Luiz Henrique. Próximo incremento técnico sugerido após o aceite de H03-FE é H03-BE. H02 pode ser avaliada separadamente antes de H04. H03-BE independe da interface. A conclusão de H03 exige os três incrementos. Validar H05 e H06 antes de priorizar extensões. Consultar o [plano de testes](TEST_PLAN.md) e as [decisões pendentes](../CONTEXTO.md).
