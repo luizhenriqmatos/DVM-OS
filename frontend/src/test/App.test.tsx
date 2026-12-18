@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from 'vitest'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { App } from '../app/routes/App'
 import { Boundary } from '../components/Boundary'
@@ -79,4 +79,43 @@ it('FE06 apresenta erro recuperável sem expor detalhes internos', () => {
   render(<Boundary><Failure /></Boundary>)
   expect(screen.getByRole('alert').textContent).not.toContain('falha simulada')
   expect(screen.getByRole('button', { name: 'Tentar novamente' })).toBeTruthy()
+})
+
+it('preserva o foco inicial e direciona o foco ao conteúdo ao mudar de rota', async () => {
+  openApp()
+  expect(document.activeElement).toBe(document.body)
+  expect(screen.getByText('Ir ao conteúdo').getAttribute('href')).toBe('#conteudo')
+  const link = screen.getByRole('link', { name: 'DVM Assets' })
+  link.focus()
+  fireEvent.click(link)
+  await screen.findByRole('heading', { name: 'DVM Assets' })
+  expect(document.activeElement).toBe(screen.getByRole('main'))
+})
+
+it('restaura os onze cartões ao limpar a pesquisa', () => {
+  openApp()
+  const input = screen.getByRole('searchbox')
+  fireEvent.change(input, { target: { value: ' TÉCNICOS ' } })
+  expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(1)
+  fireEvent.change(input, { target: { value: '' } })
+  expect(within(screen.getByRole('main')).getAllByRole('link')).toHaveLength(11)
+})
+
+it('atualiza o relógio na virada do minuto e cancela o temporizador', () => {
+  vi.useFakeTimers()
+  try {
+    vi.setSystemTime(new Date(2026, 0, 1, 12, 34, 59, 500))
+    openApp()
+    const header = screen.getByRole('banner')
+    act(() => vi.advanceTimersByTime(499))
+    expect(header.textContent).toContain('12:34')
+    act(() => vi.advanceTimersByTime(1))
+    expect(header.textContent).toContain('12:35')
+    act(() => vi.advanceTimersByTime(60_000))
+    expect(header.textContent).toContain('12:36')
+    cleanup()
+    expect(vi.getTimerCount()).toBe(0)
+  } finally {
+    vi.useRealTimers()
+  }
 })

@@ -57,3 +57,20 @@ Em `frontend/`, com Node 24.22.3 e npm 11.19.1, executar os [comandos do README]
 - FE04 · Em Chromium a 360 × 800 e 1280 × 800, a central não apresentou rolagem horizontal. Em tela pequena, Enter abriu o menu e Escape devolveu o foco ao botão. Em tela larga, o menu recolheu e reabriu. Repetir em desenvolvimento e no preview. Não houve requisições externas observadas nesse fluxo.
 - FE05 · `npm run typecheck`, `npm run lint` e `npm run build` terminaram com sucesso. A versão compilada abriu com estilos no preview.
 - FE06 · `npm test` executou 17 testes com Vitest e Testing Library, todos aprovados. Inclui busca, estado vazio e erro recuperável. O jsdom simula os métodos de diálogo. A verificação complementar com Playwright e Chromium do ambiente foi realizada separadamente, fora da suíte npm.
+
+## Regressão da homologação · PROMPT 006
+
+Em `frontend/`, executar `npm run typecheck`, `npm run lint`, `npm test` e `npm run build`. Todos passaram. Foram preservados os 17 testes e adicionados quatro, totalizando 21 aprovados. Os novos casos cobrem foco inicial e troca de rota, limpeza da busca, falha na estrutura principal e sincronização e limpeza do temporizador na virada do minuto.
+
+Para reproduzir a verificação complementar, servir o build com `npm run preview -- --port 4173 --strictPort`. Com Python, Playwright e Chromium do ambiente Linux disponíveis, executar em outro terminal em `frontend/` o comando `python3 src/test/browser_focus.py`. Um argumento opcional indica uma pasta existente para as capturas. O script é separado do Vitest porque depende de diálogo, layout, foco e estilos reais do navegador.
+
+| Achado | Evidência na revisão |
+|---|---|
+| HFE-001 | Contorno de 3 px com contraste de 6,76:1 no branco, 6,29:1 no fundo principal junto aos cartões e 11,41:1 no menu escuro |
+| HFE-002 | Com diálogo aberto, ao passar de 360 ou 768 para 1440 px o botão visível de desktop recebe o foco |
+| HFE-003 | Primeiro Tab alcança o salto, Enter foca o conteúdo, mudança de rota foca main e Escape restaura o acionador móvel |
+| HFE-004 | Borda da busca com 3,42:1 sobre o fundo e 3,68:1 sobre branco. Foco com 6,29:1 e placeholder com 6,39:1 |
+| HFE-005 | Falha simulada em Shell exibe recuperação na raiz sem expor a exceção |
+| HFE-006 | Relógio avança na virada do minuto e não deixa temporizador após desmontagem |
+
+Chromium 156 passou em 1440 × 900, 768 × 1024 e 360 × 800 com início, pesquisa, Assets e retorno da página 404 sem rolagem horizontal nos estados capturados. Os contrastes usam cores computadas e luminância relativa. A validação não abrange outros navegadores, leitores de tela, zoom ou auditoria integral da WCAG 2.2 AA.

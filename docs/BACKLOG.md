@@ -42,3 +42,7 @@ P0 identifica pré-requisitos, P1 o primeiro fluxo, P2 extensões e P3 evoluçã
 ## Sequência recomendada
 
 No PROMPT 004-B, Luiz Henrique autorizou a H03-FE. A história passou de Proposta para Autorizada, Em andamento e Em revisão após 17 testes, build e verificação no Chromium. Aguardando aceite de Luiz Henrique. Próximo incremento técnico sugerido após o aceite de H03-FE é H03-BE. H02 pode ser avaliada separadamente antes de H04. H03-BE independe da interface. A conclusão de H03 exige os três incrementos. Validar H05 e H06 antes de priorizar extensões. Consultar o [plano de testes](TEST_PLAN.md) e as [decisões pendentes](../CONTEXTO.md).
+
+## H03-FE · PROMPT 006 · Em revisão
+
+O PROMPT 005 identificou seis pendências na base `f379456`. O PROMPT 006 tratou HFE-001 e HFE-004 (contraste de foco e pesquisa), HFE-002 e HFE-003 (foco ao redimensionar, iniciar e navegar), HFE-005 (proteção da raiz com o Boundary existente) e HFE-006 (relógio sincronizado ao minuto). Os critérios FE04 e FE06 foram reavaliados no [plano de testes](TEST_PLAN.md). Catálogo, rotas e lógica da pesquisa permanecem iguais. Aguardando aceite de Luiz Henrique.

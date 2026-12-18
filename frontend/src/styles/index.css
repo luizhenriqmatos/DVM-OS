@@ -5,12 +5,14 @@
   background: #f4f7fb;
   color: #13263e;
   --rail: 248px;
+  --focus: #0759b5;
 }
 button { cursor:pointer }
-:focus-visible { outline: 3px solid #099de7; outline-offset: 3px }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
 .skip { position:fixed; top:-6rem; background:white; padding:12px; z-index:5 }
-.skip:focus { top:5px }
+.skip:focus { top:6px; left:6px; outline-offset:-3px }
 .rail {
+  --focus: #75e4ff;
   background:#0c1e35; color:#c2d1e4; width:var(--rail); height:100dvh;
   overflow:auto; display:flex; flex-direction:column; padding:0 16px;
 }
@@ -36,7 +38,8 @@ dialog::backdrop { background:#08182f99 }
 body:has(dialog[open]) { overflow:hidden }
 header { background:white; border-bottom:1px solid #dfe6ef; height:68px; padding:0 3.6%; font-size:14px; color:#53677f }
 header button { padding:6px }
-main { margin:auto; max-width:1440px; padding:30px 3.6% 48px; outline:none!important }
+main { margin:auto; max-width:1440px; padding:30px 3.6% 48px; }
+main:focus-visible { outline-offset:-4px }
 .hero {
   position:relative; overflow:hidden; border-radius:16px; color:#d3e8ff;
   background:linear-gradient(110deg,#102d55,#124e95 70%,#0963ac);
@@ -51,10 +54,10 @@ h1 { font-size:clamp(26px,2.6vw,40px); font-weight:700; letter-spacing:-.035em; 
 .toolbar { margin:30px 0 18px }
 h2 { font-size:21px; font-weight:700; letter-spacing:-.5px }
 h2 span { color:#2055a5; font-size:13px; background:#e0ebff; padding:3px 9px; border-radius:16px }
-label { background:white; border:1px solid #d5dfeb; border-radius:9px; padding:10px 14px; color:#586b82; font-size:14px; width:268px }
-label:focus-within { outline:2px solid #167ddb }
+label { background:white; border:1px solid #788797; border-radius:9px; padding:10px 14px; color:#586b82; font-size:14px; width:268px }
+label:focus-within { border-color:var(--focus); outline:3px solid var(--focus); outline-offset:2px }
 input { min-width:0; width:100%; outline:none!important }
-input::placeholder { color:#65758a }
+input::placeholder { color:#506078 }
 .cards { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:18px }
 .card,.message {
   position:relative; padding:22px; background:white; border:1px solid #dfe6ef;
