@@ -82,3 +82,27 @@ Luiz Henrique aprovou a entrega corrigida em `f3bfcfe`. Em `frontend/`, a revali
 O comando `python3 src/test/browser_focus.py` passou no Chromium 156 com o build recompilado em 1440 × 900, 768 × 1024 e 360 × 800. A regressão cobriu foco, contraste, menu, redimensionamento, pesquisa, navegação para Assets e retorno da página 404.
 
 O aceite não certifica conformidade integral com WCAG 2.2 AA. Permanecem pendentes leitores de tela, Firefox e Safari, zoom de 200%, refluxo a 320 px, alto contraste e auditoria completa de acessibilidade.
+
+## H03-BE · PROMPT 008
+
+Em `backend/`, execute `./mvnw clean verify` para a suíte JUnit em `src/test/java/example/dvm/DvmApplicationTests.java`. Execute `./verify-build.sh` em Linux com JDK 21 e sha256sum para incluir BE05. O script executa a suíte duas vezes, na segunda com Maven offline, e falha se os hashes divergirem. A distribuição Maven e as dependências precisam estar em cache para a segunda passagem.
+
+| Critério | Evidência |
+|---|---|
+| BE01 | Contexto ativo e servidor em porta aleatória no loopback |
+| BE02 | GET /actuator/health retornou 200 |
+| BE03 | Tipo JSON e corpo contendo somente status UP |
+| BE04 | Inicialização sem DataSource, sem banco e sem frontend como dependência |
+| BE05 | Dois builds limpos do mesmo código e ambiente geraram SHA-256 idêntico, com timestamp fixado no POM |
+| BE06 | Quatro respostas 404 em /ausente, /actuator, /actuator/env e /actuator/configprops, com application/problem+json e somente status e título, mesmo solicitando trace e message |
+
+Os dois ciclos passaram com oito casos cada, zero falhas, erros ou omissões. O JAR executado com Java 21 respondeu em 127.0.0.1:8080 com 200 na saúde e 404 em /ausente e /actuator/env. O teste de repetibilidade cobre o mesmo ambiente Linux. Não foram validados Windows, infraestrutura de produção ou falhas de serviços externos.
+
+Na instância de homologação, o sistema fornecia apenas o runtime Java. O JDK foi extraído localmente de um pacote Debian verificado. O Maven precisou do proxy do ambiente e de diretórios graváveis. Para repetir nesta instância enquanto os arquivos temporários existirem, use as variáveis abaixo antes dos comandos. Em outra máquina, configure seu próprio JDK e, se necessário, o proxy autorizado do Maven.
+
+```sh
+export JAVA_HOME=/tmp/dvm8/jdk
+export MAVEN_USER_HOME=/tmp/dvm8/m2
+export MAVEN_OPTS=-Dmaven.repo.local=/tmp/dvm8/repository
+export MAVEN_ARGS="-s /tmp/dvm8/settings.xml -B -ntp"
+```

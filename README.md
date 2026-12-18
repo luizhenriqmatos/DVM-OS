@@ -4,7 +4,7 @@ Plataforma em planejamento para apoiar a Diretoria de Videomonitoramento da Bahi
 
 ## Estado atual
 
-**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend está em revisão com 11 páginas provisórias, busca local e navegação responsiva. Não há autenticação, API ou banco.
+**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. A H03-BE acrescenta uma API local de saúde independente. Autenticação e persistência permanecem pendentes.
 
 Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` configurada como padrão, sem branches, commits ou conteúdo disponíveis. A consulta a `core-001` retornou 404. A cópia local em `work` tinha zero objetos Git. A CORE-004 pode existir fora dos locais investigados. Se surgir uma cópia, conferir a origem antes de decidir sobre reaproveitamento.
 
@@ -13,7 +13,7 @@ Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` 
 ## Estrutura e tecnologias propostas
 
 - Interface web em React, TypeScript, Vite, Tailwind CSS e React Router.
-- API em Java e Spring Boot, organizada como monólito modular, com Spring Data JPA e possível uso de Spring Security.
+- API em Java e Spring Boot, organizada como monólito modular, com Spring Data JPA e Spring Security em avaliação para etapas futuras.
 - PostgreSQL com migrações Flyway. Git para versionamento e Docker com Docker Compose para reprodução local, sujeitos à validação de compatibilidade.
 
 ## Como começar
@@ -46,3 +46,17 @@ npm run preview
 ```
 
 O preview serve a pasta gerada `dist/` localmente. Para testar, pesquise por “manutenção”, abra a página e retorne ao início. Uma URL desconhecida exibe a página 404 da interface. Não há dados operacionais.
+
+## Executar o backend localmente
+
+Use um **JDK 21** com `JAVA_HOME` apontando para o JDK e `java` disponível no PATH. O Maven Wrapper baixa o Maven 3.9.11 com verificação SHA-256. A primeira compilação requer acesso HTTPS ao Maven Central. Não é necessário iniciar o frontend ou um banco.
+
+```sh
+cd backend
+./mvnw clean verify
+java -jar target/dvm-os-0.1.0.jar
+```
+
+Em outro terminal, execute `curl -i http://127.0.0.1:8080/actuator/health`. Quando saudável, a aplicação retorna HTTP 200 e `{"status":"UP"}`. Esse é o único endpoint publicado intencionalmente. Use Ctrl+C para encerrar. Para desenvolvimento, também é possível iniciar com `./mvnw spring-boot:run`. No Windows, use `mvnw.cmd`.
+
+O backend se destina a desenvolvimento isolado. Mantenha a escuta local. Não há autenticação ou chamadas operacionais. Consulte a [matriz técnica](docs/ARCHITECTURE.md) e a [verificação de reprodutibilidade](docs/TEST_PLAN.md).

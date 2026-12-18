@@ -2,7 +2,7 @@
 
 ## Limites da decisão
 
-A reconstrução controlada foi aprovada após a H01. O desenho abaixo é uma proposta técnica. Provedor, permissões, versões do backend e regras institucionais ainda precisam de validação.
+A reconstrução controlada foi aprovada após a H01. O desenho abaixo é uma proposta técnica. O monólito modular foi aprovado no PROMPT 008. Provedor, permissões e regras institucionais ainda precisam de validação.
 
 ## Fundação incremental
 
@@ -32,7 +32,7 @@ O layout usa diálogo nativo abaixo de 1024 px para controlar foco e Escape. A p
 
 ## Organização
 
-Propor um monólito modular Java com Spring Boot e uma interface React. Uma única aplicação de backend simplifica transações e operação inicial. O custo é compartilhar recursos e ciclos de implantação. Reavaliar a separação de processamento de sinais quando houver medidas de carga.
+O projeto adota um monólito modular Java com Spring Boot e uma interface React. Uma única aplicação de backend simplifica transações e operação inicial. O custo é compartilhar recursos e ciclos de implantação. Reavaliar a separação de processamento de sinais quando houver medidas de carga.
 
 ```mermaid
 flowchart LR
@@ -105,3 +105,21 @@ Manter em aberto a obrigatoriedade de chamado em Maintenance e a origem manual e
 | Definir identidade, escopos e auditoria | Acesso indevido a ativos e mapas | Matriz aprovada e regras de classificação e retenção |
 | Definir ingestão e consultas | Leituras antigas tratadas como atuais ou sobrecarga | Volumes, frequência, metas e tolerância a atrasos |
 | Definir operação e recuperação | Perda de histórico ou indisponibilidade | Política de backup e ensaio de restauração |
+
+## H03-BE · Fundação do servidor
+
+| Componente | Versão validada | Decisão |
+|---|---|---|
+| Debian GNU/Linux | 13, amd64 | Execução sem privilégios administrativos |
+| OpenJDK | 21.0.13 LTS | Compilação com release 21. O POM pai do Spring Boot define 17 como base |
+| Maven Wrapper | 3.3.4, only-script | Maven 3.9.11 fixado e verificado por SHA-256 |
+| Spring Boot | 4.2.1 | Versão estável do Maven Central, pai e plugin de empacotamento alinhados |
+| Spring Framework e Tomcat embarcado | 7.1.1 e 11.0.30 | Fornecidos pelo starter Web MVC |
+| Actuator | 4.2.1 | Saúde agregada, sem descoberta, componentes, detalhes ou grupos de sondagem |
+| Spring Boot Test e JUnit Jupiter | 4.2.1 e 6.1.3 | Escopo de teste, servidor real em porta aleatória |
+
+A matriz registra a combinação exercitada. As referências são o [POM pai](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-starter-parent/4.2.1/spring-boot-starter-parent-4.2.1.pom) e o [BOM](https://repo.maven.apache.org/maven2/org/springframework/boot/spring-boot-dependencies/4.2.1/spring-boot-dependencies-4.2.1.pom). O namespace provisório `example.dvm` não representa um domínio institucional.
+
+Em `backend/src/main/java/example/dvm`, `DvmApplication` inicia o servidor e delimita a descoberta de componentes. `shared/http/HttpErrors` preserva status e cabeçalhos de erros MVC tratados pelo Spring e gera Problem Details (RFC 9457) sem copiar mensagens internas. A configuração está em `src/main/resources/application.properties`. Apenas a interface de loopback é usada. A saúde verifica a aplicação local e não atesta disponibilidade de câmeras ou serviços externos.
+
+Quando autorizados, os módulos serão pacotes irmãos sob `example.dvm`. Assets será responsável pelo inventário, Tickets pelo atendimento, Maintenance por intervenções, Network por dependências de rede e Monitor pelas leituras. Map, Reports, Events, Knowledge, Analytics e Integrations seguirão as responsabilidades do catálogo. Cada módulo exporá contratos de aplicação e manterá domínio, adaptadores HTTP e infraestrutura internos conforme a necessidade. Apenas responsabilidades técnicas comuns pertencem a `shared`. Não há pacotes de negócio vazios, persistência, JPA ou autenticação. A saúde não recebe DTOs de entrada que justifiquem Bean Validation.
