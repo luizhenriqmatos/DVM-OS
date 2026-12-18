@@ -68,16 +68,30 @@ Luiz Henrique aprovou tecnicamente a implementação `b365f98` após a homologa�
 | HBE-005 | Pendente. Tornar a comparação de builds multiplataforma e independente do nome fixo do JAR. |
 | HBE-006 | Documentada e coberta. O cliente deve tratar 406 mesmo quando o corpo estiver vazio. |
 
-## Persistência · PROMPT 013
+## Persistência · aceite do PROMPT 018
 
-- H03-DB-01 aprovada por Luiz Henrique.
-- H03-DB-02 implementada, aguardando aceite. PostgreSQL isolado com segredo local, autenticação TCP e persistência após reinício [verificadas](TEST_PLAN.md). Retenção entre ambientes e restauração não validadas.
-- H03-DB-03 implementada no PROMPT 014, aguardando aceite. Perfis nodb e local, contas restritas e JDBC validados em DB02, DB07, DB08 e DB09.
-- H03-DB-04 implementada, aguardando aceite. V001, histórico protegido, reexecução e falha isolada validados no [plano de testes](TEST_PLAN.md). Testes de transações de negócio continuam pendentes.
+Luiz Henrique concedeu aceite técnico para desenvolvimento local. H03-DB continua em desenvolvimento. O aceite não abrange produção.
 
-Luiz Henrique aprovou tecnicamente a H03-DB-03 no commit `c4e5df7`. O PROMPT 016 autorizou somente a fundação Flyway. Próxima proposta sujeita a aprovação, H03-DB-05 para testes de integração com Testcontainers.
+| Incremento | Estado | Entrega e referência |
+|---|---|---|
+| H03-DB-01 | Concluída | Preparação e diagnóstico PostgreSQL, PROMPT 012, sem commit próprio |
+| H03-DB-02 | Concluída | Compose, segredo local, autenticação e persistência após reinício, `5533578` |
+| H03-DB-03 | Concluída | JDBC, contas restritas e perfis nodb e local, `c4e5df7` |
+| H03-DB-04 | Concluída | Flyway, V001, histórico protegido e testes de falha, `cedd1fc` |
 
-Ressalvas do PROMPT 015 mantidas para acompanhamento:
+Consultar as [evidências de regressão](TEST_PLAN.md). Retenção entre ambientes, restauração e testes de transações de negócio continuam pendentes. H03-DB-05 propõe testes com Testcontainers e depende de autorização.
 
-- HDB-AUD-001 e 002 (médias) — acesso aos bancos auxiliares e autenticação interna por confiança.
-- HDB-AUD-003 a 005 (baixas) — margem de tempo do DB09, ampliar testes de configurações inválidas e melhorar diagnóstico sanitizado das falhas JDBC.
+### Achados abertos dos PROMPTs 015 e 017
+
+| ID | Severidade | Pendência |
+|---|---|---|
+| HDB-AUD-001 | Média | Revisar acesso herdado a postgres e template1. |
+| HDB-AUD-002 | Média | Revisar autenticação trust interna ao contêiner. |
+| HDB-AUD-003 | Baixa | Rever a margem de tempo do DB09. |
+| HDB-AUD-004 | Baixa | Ampliar a cobertura de configurações inválidas. |
+| HDB-AUD-005 | Baixa | Melhorar o diagnóstico JDBC sem expor credenciais. |
+| **HDB-AUD-006** | Média | **O auxiliar Docker não tem timeout global.** Limitar a espera pelos subprocessos. |
+| **HDB-AUD-007** | Média | **V001 exige dvm_os_dev e dvm_migrator.** Planejar a portabilidade mantendo o script aplicado intacto. |
+| HDB-AUD-008 | Baixa | Reavaliar as responsabilidades de LocalDatabase antes de JPA. |
+| HDB-AUD-009 | Baixa | Alinhar as permissões de CONNECT entre bancos descartáveis e desenvolvimento. |
+| HDB-AUD-010 | Baixa | Separar os cenários de primeira execução, repetição, checksum e DDL no DB03. |

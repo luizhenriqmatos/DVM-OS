@@ -172,3 +172,10 @@ Resultado de `./mvnw clean verify` com Java 21.0.13 e Maven 3.9.11 em 40,109 s. 
 | invalidMigrationStopsLocalStartup | Migração Java exclusiva do teste isolado chamou função inexistente. SQLSTATE 42883, rollback e inicialização cancelada |
 
 No banco compartilhado, uma linha bem-sucedida para V001, checksum `-1716768693`, instalada por dvm_migrator. Única tabela de usuário, dvm.flyway_schema_history. O JAR em local confirmou histórico atualizado. Nos dois perfis, /actuator/health retornou HTTP 200 apenas com status UP. Os caminhos de Actuator health/db, env, beans, configprops e flyway retornaram 404. Não houve teste de restauração ou concessão de DML operacional.
+
+## PROMPT 018 · regressão de encerramento
+
+Luiz Henrique aceitou H03-DB-01, H03-DB-02, H03-DB-03 e H03-DB-04 como concluídas para desenvolvimento local. H03-DB continua em desenvolvimento, sem homologação de produção. Os [dez achados de auditoria](BACKLOG.md) seguem abertos.
+
+- Backend com integração habilitada e Maven offline. `./mvnw clean verify` concluiu em 37,134 s com BUILD SUCCESS. Passaram 13 testes HTTP/aplicação, 4 JDBC e 4 Flyway, totalizando 21 sem falhas, erros ou omissões. A exceção autorizada para criação de bancos e ajustes de permissões se limitou às duas instâncias descartáveis da suíte.
+- Frontend em cópia temporária com dependências existentes. Passaram `npm run typecheck`, `npm run lint`, os 21 testes de `npm test` e `npm run build`. O script `python3 src/test/browser_focus.py` passou em Chromium 156 nas larguras 1440, 768 e 360 px, usando o preview local com HTML idêntico ao build.

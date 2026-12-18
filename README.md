@@ -136,6 +136,10 @@ O perfil local exige o segredo da aplicação e o do migrador. A suíte completa
 
 Confira `curl -fsS http://127.0.0.1:8080/actuator/health`. Encerre o processo com Ctrl+C. O banco permanece independente. Sem DVM_TEST_POSTGRES=true, os testes que exigem PostgreSQL são ignorados. Com a opção ativa, indisponibilidade causa falha.
 
+## Aceite local da persistência · PROMPT 018
+
+Luiz Henrique aprovou tecnicamente H03-DB-01 (ambiente), H03-DB-02 (Compose), H03-DB-03 (JDBC) e H03-DB-04 (Flyway). Os quatro incrementos estão concluídos para desenvolvimento local. H03-DB continua em desenvolvimento, sem homologação de produção. Consulte os [dez achados abertos](docs/BACKLOG.md) e a [regressão](docs/TEST_PLAN.md).
+
 ## Migrações locais · H03-DB-04
 
 O comando de verificação acima e cada início em `local` podem aplicar migrações pendentes em `dvm_os_dev`. Revise o SQL antes da execução. Com o perfil padrão `nodb`, use `cd backend && ./mvnw clean verify` sem variáveis DVM para a regressão parcial. Não use essa execução como homologação completa.

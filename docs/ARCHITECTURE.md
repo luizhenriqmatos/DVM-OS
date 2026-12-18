@@ -149,3 +149,9 @@ O Spring Boot 4.2.1 gerencia flyway-core e flyway-database-postgresql 12.11.0. A
 Em local, o método de inicialização migrate valida nomes e histórico, inclusive versões futuras desconhecidas, e aplica scripts pendentes de classpath:db/migration em ordem crescente. Uma falha cancela a inicialização. Clean, baseline automático, execução fora de ordem e criação de esquemas estão desabilitados. Em nodb não há bean de conexão ou migração. O histórico dvm.flyway_schema_history pertence ao migrador. V001 verifica o contexto sem recriar dvm ou definir estruturas de negócio.
 
 Conceder DML por objeto em migrações futuras conforme cada contrato. Evitar concessões gerais que incluam o histórico. A V001 não concede privilégios. Nenhum ajuste nos demais bancos do cluster. Antes de compartilhar o ambiente, revisar o CONNECT herdado em postgres e template1 e as regras trust internas ao contêiner.
+
+## Escopo aceito no PROMPT 018
+
+Luiz Henrique aprovou para desenvolvimento local os incrementos concluídos H03-DB-01 a H03-DB-04, do ambiente PostgreSQL à execução do Flyway. H03-DB segue em desenvolvimento e a produção permanece fora do aceite.
+
+Dois limites afetam a evolução. **HDB-AUD-006** registra que a espera de prontidão do PostgreSQL não limita a duração total dos comandos Docker no auxiliar de testes. **HDB-AUD-007** registra que a V001 exige banco dvm_os_dev, usuário dvm_migrator e esquema dvm. Definir a estratégia para outros ambientes antes de alterar esses nomes, preservando a V001 e seu checksum. Os [dez achados](BACKLOG.md) permanecem abertos.
