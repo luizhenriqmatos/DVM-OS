@@ -4,7 +4,7 @@ Plataforma em planejamento para apoiar a Diretoria de Videomonitoramento da Bahi
 
 ## Estado atual
 
-**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. Luiz Henrique aprovou tecnicamente a H03-BE, concluída no PROMPT 010 com uma API local de saúde independente. Autenticação e persistência permanecem pendentes.
+**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. Luiz Henrique aprovou tecnicamente a H03-BE, concluída no PROMPT 010 com uma API local de saúde independente. O PostgreSQL local é independente. Autenticação da aplicação e integração com a persistência permanecem pendentes.
 
 Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` configurada como padrão, sem branches, commits ou conteúdo disponíveis. A consulta a `core-001` retornou 404. A cópia local em `work` tinha zero objetos Git. A CORE-004 pode existir fora dos locais investigados. Se surgir uma cópia, conferir a origem antes de decidir sobre reaproveitamento.
 
@@ -62,3 +62,31 @@ Em outro terminal, execute `curl -i http://127.0.0.1:8080/actuator/health`. Quan
 O backend se destina a desenvolvimento isolado. Mantenha a escuta local. Não há autenticação ou chamadas operacionais. Consulte a [matriz técnica](docs/ARCHITECTURE.md) e a [verificação de reprodutibilidade](docs/TEST_PLAN.md).
 
 A [regressão HTTP](docs/TEST_PLAN.md) cobre 13 casos no total, incluindo indisponibilidade de endpoints administrativos, método não permitido e negociação de conteúdo. Um `Accept` malformado pode resultar em HTTP 406 sem corpo. Consulte as [pendências da homologação](docs/BACKLOG.md) antes de ampliar o uso além do ambiente local. A execução no Windows e a segurança para produção não foram validadas.
+
+## PostgreSQL local · H03-DB-02
+
+Na raiz, use Docker Engine com Compose v2 e porta 5432 livre. O [Compose](compose.yaml) fixa PostgreSQL 17.12 Bookworm pelo digest. O serviço é opcional para executar a API atual.
+
+Em uma instalação nova, com volume inexistente, gere uma única vez o segredo de provisionamento. O [exemplo](.env.example) indica o caminho padrão. Não coloque a senha em variáveis do Compose. Se mudar o caminho, mantenha o arquivo fora do Git e protegido.
+
+```sh
+git check-ignore -q .secrets/pg &&
+  (umask 077 && mkdir -p .secrets && set -C && openssl rand -hex 32 > .secrets/pg)
+```
+
+Confirme modos 700 no diretório e 600 no arquivo. Preserve o segredo enquanto usar o volume. A imagem só define a senha ao inicializar dados vazios. Substituir o arquivo não altera a senha no banco.
+
+```sh
+docker compose config -q
+docker compose up -d --wait postgres
+docker compose ps
+docker compose port postgres 5432
+```
+
+Espere `healthy` e `127.0.0.1:5432`. Com psql no host, valide por TCP com entrada oculta da senha de provisionamento.
+
+```sh
+psql -h 127.0.0.1 -U dvm_provisioner -d dvm_os_dev -W -c 'SELECT current_database(), current_user, version()'
+```
+
+Pare com `docker compose stop postgres`. Retome com o mesmo comando de inicialização. Preserve o volume `dvm_postgres_data`. Não há garantia de retenção após substituir o workspace. Consulte as [verificações](docs/TEST_PLAN.md).

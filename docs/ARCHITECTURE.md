@@ -123,3 +123,11 @@ A matriz registra a combinação exercitada. As referências são o [POM pai](ht
 Em `backend/src/main/java/example/dvm`, `DvmApplication` inicia o servidor e delimita a descoberta de componentes. `shared/http/HttpErrors` preserva status e cabeçalhos de erros MVC tratados pelo Spring e gera Problem Details (RFC 9457) sem copiar mensagens internas. A configuração está em `src/main/resources/application.properties`. Apenas a interface de loopback é usada. A saúde verifica a aplicação local e não atesta disponibilidade de câmeras ou serviços externos.
 
 Quando autorizados, os módulos serão pacotes irmãos sob `example.dvm`. Assets será responsável pelo inventário, Tickets pelo atendimento, Maintenance por intervenções, Network por dependências de rede e Monitor pelas leituras. Map, Reports, Events, Knowledge, Analytics e Integrations seguirão as responsabilidades do catálogo. Cada módulo exporá contratos de aplicação e manterá domínio, adaptadores HTTP e infraestrutura internos conforme a necessidade. Apenas responsabilidades técnicas comuns pertencem a `shared`. Não há pacotes de negócio vazios, persistência, JPA ou autenticação. A saúde não recebe DTOs de entrada que justifiquem Bean Validation.
+
+## PostgreSQL local independente · H03-DB-02
+
+O único serviço do Compose usa `postgres:17.12-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85`. A rede bridge dedicada `dvm_data` contém apenas o PostgreSQL. A publicação TCP limita o acesso pelo host a 127.0.0.1 na porta 5432. A rede permite saída e outros contêineres anexados a ela poderiam alcançar o serviço. Não conectar serviços adicionais.
+
+O banco de desenvolvimento `dvm_os_dev` usa `dvm_postgres_data` em `/var/lib/postgresql/data`. Sem reinício automático, o serviço verifica prontidão com pg_isready a cada 5 s, timeout de 5 s, 10 tentativas e carência inicial de 10 s.
+
+A imagem lê POSTGRES_PASSWORD_FILE de uma montagem somente leitura. O arquivo local não é um cofre criptografado. Proteger o host e o acesso ao daemon. Docker rootless depende do mapeamento de usuários e da visibilidade do arquivo pelo daemon. Revalidar permissões ao trocar de ambiente. O único login, `dvm_provisioner`, é superusuário de inicialização, exclusivo de provisionamento. A aplicação continua sem conexão. Papéis restritos e migrações ficam para etapas posteriores.

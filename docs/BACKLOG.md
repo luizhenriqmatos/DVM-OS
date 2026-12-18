@@ -26,7 +26,7 @@ P0 identifica pré-requisitos, P1 o primeiro fluxo, P2 extensões e P3 evoluçã
 | Base | H03 · Como desenvolvedor, quero reproduzir as fundações técnicas | P0 | H01 | Concluir e registrar separadamente os três incrementos abaixo, com versões e comandos reproduzíveis | Proposta |
 | Interface | H03-FE · Como usuário, quero navegar pela estrutura inicial | P0 | H01, autorização técnica | Demonstrar FE01–FE06 do plano de testes sem API ou banco, com lockfile e instruções verificadas | Concluída |
 | API | H03-BE · Como desenvolvedor, quero validar a API isolada | P0 | H01, autorização técnica | Compilar, iniciar sem banco ou frontend e verificar resposta HTTP 200 com JSON de estado sem dados internos e 404 para rota desconhecida | Concluída |
-| Dados | H03-DB · Como desenvolvedor, quero evoluir o esquema de forma reproduzível | P0 | H03-BE, autorização para banco isolado | Migrar base vazia, reaplicar sem mudanças e testar gravação, leitura e reversão transacional com dados fictícios | Proposta |
+| Dados | H03-DB · Como desenvolvedor, quero evoluir o esquema de forma reproduzível | P0 | H03-BE, autorização para banco isolado | Migrar base vazia, reaplicar sem mudanças e testar gravação, leitura e reversão transacional com dados fictícios | Em andamento |
 | Acesso | H04 · Como usuário, quero acessar apenas recursos autorizados | P0 | H02, H03, provedor definido | Validar acesso permitido, sessão expirada e recusa de consulta e escrita fora do escopo, com auditoria | Proposta |
 | Inventário | H05 · Como técnico, quero registrar e localizar um ativo (RF01) | P1 | H04 | Consultar o cadastro persistido, rejeitar ID duplicado e ocultar campos restritos | Proposta |
 | Atendimento | H06 · Como solicitante e técnico, queremos acompanhar um chamado por ativo (RF02) | P1 | H05 | Abrir com ativo válido, rejeitar vínculo inválido e consultar histórico ordenado até o desfecho | Proposta |
@@ -57,7 +57,7 @@ Luiz Henrique autorizou a fundação do backend. A entrega inclui servidor HTTP 
 
 ## H03-BE · PROMPT 010 · Concluída
 
-Luiz Henrique aprovou tecnicamente a implementação `b365f98` após a homologação do PROMPT 009. A [regressão final](TEST_PLAN.md) preservou os oito casos originais e acrescentou cinco. O aceite cobre o desenvolvimento local isolado. H03-DB permanece proposta e requer autorização própria.
+Luiz Henrique aprovou tecnicamente a implementação `b365f98` após a homologação do PROMPT 009. A [regressão final](TEST_PLAN.md) preservou os oito casos originais e acrescentou cinco. O aceite cobre o desenvolvimento local isolado. Naquele aceite, H03-DB ainda dependia de autorização.
 
 | Observação | Estado e encaminhamento |
 |---|---|
@@ -67,3 +67,9 @@ Luiz Henrique aprovou tecnicamente a implementação `b365f98` após a homologa�
 | HBE-004 | Pendente. Revisar o carregamento dinâmico do agente Mockito antes de atualizar o JDK. |
 | HBE-005 | Pendente. Tornar a comparação de builds multiplataforma e independente do nome fixo do JAR. |
 | HBE-006 | Documentada e coberta. O cliente deve tratar 406 mesmo quando o corpo estiver vazio. |
+
+## Persistência · PROMPT 013
+
+- H03-DB-01 aprovada por Luiz Henrique.
+- H03-DB-02 implementada, aguardando aceite. PostgreSQL isolado com segredo local, autenticação TCP e persistência após reinício [verificadas](TEST_PLAN.md). Retenção entre ambientes e restauração não validadas.
+- H03-DB-03 depende de autorização para integrar o backend com acesso restrito. Não usar o superusuário na API. Migrações e testes transacionais da H03-DB continuam pendentes.

@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: postgres:17.12-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85
+    restart: "no"
+    environment:
+      POSTGRES_DB: dvm_os_dev
+      POSTGRES_USER: dvm_provisioner
+      POSTGRES_PASSWORD_FILE: /run/secrets/pg
+    secrets:
+      - pg
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - data:/var/lib/postgresql/data
+    networks:
+      - db
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "dvm_provisioner", "-d", "dvm_os_dev"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+
+secrets:
+  pg:
+    file: ${DVM_PASSWORD_FILE:-./.secrets/pg}
+volumes:
+  data:
+    name: dvm_postgres_data
+networks:
+  db:
+    name: dvm_data

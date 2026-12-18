@@ -122,3 +122,25 @@ Na homologação do PROMPT 009, o JAR iniciou sem banco e escutou em 127.0.0.1:8
 Os corpos de erro verificados usam `application/problem+json` e apenas status e título. Em Linux com JDK 21, `./mvnw clean verify` e os dois builds limpos de `./verify-build.sh` passaram. Cada ciclo executou os mesmos 13 casos (8 anteriores e 5 novos), sem falhas, erros ou omissões. O segundo build do script usou Maven offline. Ambos os JARs tiveram SHA-256 `48a76bf9c5748f1e9398803d98534a4726fe36837d1ff161154cf5a803634602`.
 
 O resultado vale para o ambiente testado. Não comprova execução no Windows, reprodutibilidade entre plataformas ou segurança em produção. Ver HBE-001 a HBE-006 no [backlog](BACKLOG.md).
+
+## H03-DB-02 · Evidência local do PROMPT 013
+
+Docker rootless 29.9.2 e Compose v2.40.3 em Linux amd64. Após verificar exclusões com `git check-ignore -v` e `git add -n .`, geramos 32 bytes aleatórios em hexadecimal. Diretório 700, arquivo 600. Validamos `docker compose config -q` e a configuração resolvida antes de `docker compose up -d --pull never postgres`.
+
+- `docker compose ps`, `docker inspect`, `docker network inspect dvm_data` e `ss -lnt` confirmaram saúde, montagem do segredo somente leitura, ausência de modo privilegiado e de capacidades adicionadas, um único contêiner na rede e publicação apenas em 127.0.0.1:5432.
+- No host, Python com libpq e `require_auth=scram-sha-256` confirmou recusa sem senha e sucesso com a senha lida do arquivo antes e depois do reinício. PostgreSQL 17.12, banco dvm_os_dev e único login dvm_provisioner. O teste cobre TCP publicado, sem avaliar autenticação por socket interno.
+- Em base nova, executamos os comandos abaixo em autocommit. A tabela comum descartável permite verificar dados entre sessões. Repetir apenas em base de teste autorizada, parando em qualquer erro e removendo apenas a tabela criada na execução.
+
+```sql
+CREATE TABLE public.h03_probe_013 (id integer PRIMARY KEY);
+INSERT INTO public.h03_probe_013 VALUES (13);
+SELECT id FROM public.h03_probe_013;
+-- No host, docker compose restart postgres
+-- Depois, docker compose up -d --wait --wait-timeout 60 --pull never postgres
+-- Reconectar por TCP
+SELECT id FROM public.h03_probe_013;
+DROP TABLE public.h03_probe_013;
+SELECT current_database(), to_regclass('public.h03_probe_013') IS NULL, count(*) FROM pg_stat_user_tables;
+```
+
+Ambas as leituras retornaram 13. A consulta final retornou dvm_os_dev, verdadeiro e zero tabelas de usuário. Volume preservado. O teste cobre reinício no mesmo daemon. Não cobre substituição do workspace, backup, restauração ou integração Spring.
