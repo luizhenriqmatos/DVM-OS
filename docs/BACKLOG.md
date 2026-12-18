@@ -24,7 +24,7 @@ P0 identifica pré-requisitos, P1 o primeiro fluxo, P2 extensões e P3 evoluçã
 | Base | H01 · Investigar a CORE-004 | P0 | Autorização de Luiz Henrique | Git local sem objetos, remoto vazio na H01 e histórico sem comprovação. Luiz Henrique aprovou a reconstrução controlada no PROMPT 003 | Concluída |
 | Base | H02 · Como gestor, quero definir quem pode consultar e alterar ativos e chamados | P0 | H01 | Validar matriz por ação e escopo, classificação dos campos e casos de negação com os responsáveis | Proposta |
 | Base | H03 · Como desenvolvedor, quero reproduzir as fundações técnicas | P0 | H01 | Concluir e registrar separadamente os três incrementos abaixo, com versões e comandos reproduzíveis | Proposta |
-| Interface | H03-FE · Como usuário, quero navegar pela estrutura inicial | P0 | H01, autorização técnica | Demonstrar FE01–FE06 do plano de testes sem API ou banco, com lockfile e instruções verificadas | Em revisão |
+| Interface | H03-FE · Como usuário, quero navegar pela estrutura inicial | P0 | H01, autorização técnica | Demonstrar FE01–FE06 do plano de testes sem API ou banco, com lockfile e instruções verificadas | Concluída |
 | API | H03-BE · Como desenvolvedor, quero validar a API isolada | P0 | H01, autorização técnica | Compilar, iniciar sem banco ou frontend e verificar resposta HTTP 200 com JSON de estado sem dados internos e 404 para rota desconhecida | Proposta |
 | Dados | H03-DB · Como desenvolvedor, quero evoluir o esquema de forma reproduzível | P0 | H03-BE, autorização para banco isolado | Migrar base vazia, reaplicar sem mudanças e testar gravação, leitura e reversão transacional com dados fictícios | Proposta |
 | Acesso | H04 · Como usuário, quero acessar apenas recursos autorizados | P0 | H02, H03, provedor definido | Validar acesso permitido, sessão expirada e recusa de consulta e escrita fora do escopo, com auditoria | Proposta |
@@ -41,8 +41,12 @@ P0 identifica pré-requisitos, P1 o primeiro fluxo, P2 extensões e P3 evoluçã
 
 ## Sequência recomendada
 
-No PROMPT 004-B, Luiz Henrique autorizou a H03-FE. A história passou de Proposta para Autorizada, Em andamento e Em revisão após 17 testes, build e verificação no Chromium. Aguardando aceite de Luiz Henrique. Próximo incremento técnico sugerido após o aceite de H03-FE é H03-BE. H02 pode ser avaliada separadamente antes de H04. H03-BE independe da interface. A conclusão de H03 exige os três incrementos. Validar H05 e H06 antes de priorizar extensões. Consultar o [plano de testes](TEST_PLAN.md) e as [decisões pendentes](../CONTEXTO.md).
+No PROMPT 004-B, Luiz Henrique autorizou a H03-FE. A história passou de Proposta para Autorizada, Em andamento e Em revisão após 17 testes, build e verificação no Chromium. Próximo incremento técnico sugerido após o aceite de H03-FE é H03-BE. H02 pode ser avaliada separadamente antes de H04. H03-BE independe da interface. A conclusão de H03 exige os três incrementos. Validar H05 e H06 antes de priorizar extensões. Consultar o [plano de testes](TEST_PLAN.md) e as [decisões pendentes](../CONTEXTO.md).
 
-## H03-FE · PROMPT 006 · Em revisão
+## H03-FE · PROMPT 006 · Revisão técnica
 
-O PROMPT 005 identificou seis pendências na base `f379456`. O PROMPT 006 tratou HFE-001 e HFE-004 (contraste de foco e pesquisa), HFE-002 e HFE-003 (foco ao redimensionar, iniciar e navegar), HFE-005 (proteção da raiz com o Boundary existente) e HFE-006 (relógio sincronizado ao minuto). Os critérios FE04 e FE06 foram reavaliados no [plano de testes](TEST_PLAN.md). Catálogo, rotas e lógica da pesquisa permanecem iguais. Aguardando aceite de Luiz Henrique.
+O PROMPT 005 identificou seis pendências na base `f379456`. O PROMPT 006 tratou HFE-001 e HFE-004 (contraste de foco e pesquisa), HFE-002 e HFE-003 (foco ao redimensionar, iniciar e navegar), HFE-005 (proteção da raiz com o Boundary existente) e HFE-006 (relógio sincronizado ao minuto). Os critérios FE04 e FE06 foram reavaliados no [plano de testes](TEST_PLAN.md). Catálogo, rotas e lógica da pesquisa permanecem iguais.
+
+## H03-FE · PROMPT 007 · Concluída
+
+Luiz Henrique aceitou a fundação do frontend (`f379456`) e as correções da homologação (`f3bfcfe`). O aceite cobre FE01–FE06 no escopo validado. Os 11 subsistemas continuam provisórios, sem funções operacionais, autenticação, backend ou banco. A avaliação de acessibilidade permanece parcial, com verificações adicionais previstas no [plano de testes](TEST_PLAN.md). H03-BE e H03-DB continuam pendentes.

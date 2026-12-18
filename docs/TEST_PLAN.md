@@ -74,3 +74,11 @@ Para reproduzir a verificação complementar, servir o build com `npm run previe
 | HFE-006 | Relógio avança na virada do minuto e não deixa temporizador após desmontagem |
 
 Chromium 156 passou em 1440 × 900, 768 × 1024 e 360 × 800 com início, pesquisa, Assets e retorno da página 404 sem rolagem horizontal nos estados capturados. Os contrastes usam cores computadas e luminância relativa. A validação não abrange outros navegadores, leitores de tela, zoom ou auditoria integral da WCAG 2.2 AA.
+
+## Aceite da H03-FE · PROMPT 007
+
+Luiz Henrique aprovou a entrega corrigida em `f3bfcfe`. Em `frontend/`, a revalidação usou o cache temporário `/tmp/dvm-cache` porque o cache padrão não permitia gravação no ambiente. O comando `npm ci` instalou 191 pacotes. Passaram `npm run typecheck`, `npm run lint`, `npm test` (21 de 21 testes em dois arquivos) e `npm run build`.
+
+O comando `python3 src/test/browser_focus.py` passou no Chromium 156 com o build recompilado em 1440 × 900, 768 × 1024 e 360 × 800. A regressão cobriu foco, contraste, menu, redimensionamento, pesquisa, navegação para Assets e retorno da página 404.
+
+O aceite não certifica conformidade integral com WCAG 2.2 AA. Permanecem pendentes leitores de tela, Firefox e Safari, zoom de 200%, refluxo a 320 px, alto contraste e auditoria completa de acessibilidade.
