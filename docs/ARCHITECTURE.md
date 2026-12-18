@@ -130,4 +130,14 @@ O único serviço do Compose usa `postgres:17.12-bookworm@sha256:d37cf83f425854e
 
 O banco de desenvolvimento `dvm_os_dev` usa `dvm_postgres_data` em `/var/lib/postgresql/data`. Sem reinício automático, o serviço verifica prontidão com pg_isready a cada 5 s, timeout de 5 s, 10 tentativas e carência inicial de 10 s.
 
-A imagem lê POSTGRES_PASSWORD_FILE de uma montagem somente leitura. O arquivo local não é um cofre criptografado. Proteger o host e o acesso ao daemon. Docker rootless depende do mapeamento de usuários e da visibilidade do arquivo pelo daemon. Revalidar permissões ao trocar de ambiente. O único login, `dvm_provisioner`, é superusuário de inicialização, exclusivo de provisionamento. A aplicação continua sem conexão. Papéis restritos e migrações ficam para etapas posteriores.
+A imagem lê POSTGRES_PASSWORD_FILE de uma montagem somente leitura. O arquivo local não é um cofre criptografado. Proteger o host e o acesso ao daemon. Docker rootless depende do mapeamento de usuários e da visibilidade do arquivo pelo daemon. Revalidar permissões ao trocar de ambiente. O login inicial, `dvm_provisioner`, é superusuário de inicialização, exclusivo de provisionamento. Na DB-02 a API ainda não usava o banco.
+
+## H03-DB-03 · Conexão JDBC
+
+O Spring Boot 4.2.1 gerencia spring-boot-starter-jdbc, Spring JDBC 7.1.1, HikariCP 7.1.0 e org.postgresql:postgresql 42.7.15 em runtime. Sem JPA, Flyway ou inicialização SQL automática.
+
+A criação automática de DataSource fica desativada. Apenas LocalDatabase em shared/database cria o pool no perfil local, rejeitando a combinação com nodb, perfil padrão. As três variáveis do [README](../README.md) são obrigatórias. A URL aceita apenas loopback IPv4, porta explícita e dvm_os_dev sem parâmetros. O pool usa até três conexões, espera de 4 s por conexão, timeout TCP de conexão de 3 s e leitura de 5 s. Não são um limite global de inicialização.
+
+Antes de liberar o pool, a aplicação executa SELECT 1 e valida banco, usuário, esquema e atributos administrativos. Uma falha encerra a inicialização sem fallback. O Actuator mantém apenas saúde agregada. A conta da aplicação não pode ser substituída pelo provisionador ou migrador.
+
+O provisionador é dono de dvm. Em dvm_os_dev retiramos CONNECT e TEMPORARY de PUBLIC, pois privilégios herdados permitiriam tabelas temporárias. Ambos os logins receberam CONNECT e USAGE em dvm, apenas dvm_migrator recebeu CREATE no esquema. Nenhum é membro de outros papéis ou recebe administração. Os privilégios padrão em outros bancos do cluster ficaram intactos. Os arquivos locais 600 são a origem dos segredos. Proteger também o ambiente do processo. Não há tabelas de negócio nem permissões DML definidas.

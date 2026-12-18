@@ -4,7 +4,7 @@ Plataforma em planejamento para apoiar a Diretoria de Videomonitoramento da Bahi
 
 ## Estado atual
 
-**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. Luiz Henrique aprovou tecnicamente a H03-BE, concluída no PROMPT 010 com uma API local de saúde independente. O PostgreSQL local é independente. Autenticação da aplicação e integração com a persistência permanecem pendentes.
+**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. Luiz Henrique aprovou tecnicamente a H03-BE, concluída no PROMPT 010 com uma API local de saúde independente. O perfil local integra PostgreSQL via JDBC. Autenticação da aplicação e migrações permanecem pendentes.
 
 Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` configurada como padrão, sem branches, commits ou conteúdo disponíveis. A consulta a `core-001` retornou 404. A cópia local em `work` tinha zero objetos Git. A CORE-004 pode existir fora dos locais investigados. Se surgir uma cópia, conferir a origem antes de decidir sobre reaproveitamento.
 
@@ -90,3 +90,46 @@ psql -h 127.0.0.1 -U dvm_provisioner -d dvm_os_dev -W -c 'SELECT current_databas
 ```
 
 Pare com `docker compose stop postgres`. Retome com o mesmo comando de inicialização. Preserve o volume `dvm_postgres_data`. Não há garantia de retenção após substituir o workspace. Consulte as [verificações](docs/TEST_PLAN.md).
+
+## JDBC de desenvolvimento · H03-DB-03
+
+Na raiz, com JDK 21, use `(cd backend && ./mvnw spring-boot:run)` para iniciar em `nodb` por padrão, sem credenciais ou conexão. Para usar `local`, inicie o PostgreSQL conforme acima.
+
+### Somente para um volume novo e autorizado
+
+Não repita em uma instalação provisionada. Com a pasta protegida já criada, gere duas senhas locais independentes. Execute na raiz em Bash sem rastreamento de comandos.
+
+```bash
+(
+  set -euC -o pipefail
+  umask 077
+  for role in app migrator; do
+    git check-ignore -q ".secrets/$role" || exit 1
+    openssl rand -hex 32 > ".secrets/$role"
+  done
+  cat .secrets/{app,app,migrator,migrator} |
+    docker compose exec -T postgres psql -X -1 -v ON_ERROR_STOP=1 -U dvm_provisioner -d dvm_os_dev \
+      -c 'CREATE ROLE dvm_app LOGIN; CREATE ROLE dvm_migrator LOGIN;' \
+      -c 'REVOKE TEMPORARY, CONNECT ON DATABASE dvm_os_dev FROM PUBLIC; GRANT CONNECT ON DATABASE dvm_os_dev TO dvm_app,dvm_migrator;' \
+      -c 'CREATE SCHEMA dvm; GRANT USAGE ON SCHEMA dvm TO dvm_app; GRANT USAGE, CREATE ON SCHEMA dvm TO dvm_migrator;' \
+      -c '\password dvm_app' -c '\password dvm_migrator'
+)
+```
+
+### Verificar e iniciar com o banco provisionado
+
+Use somente o segredo da aplicação. O bloco limita as variáveis ao subprocesso. Não imprima o ambiente nem habilite logs de depuração com os segredos presentes.
+
+```bash
+(
+  set -e
+  export DVM_DB_URL=jdbc:postgresql://127.0.0.1:5432/dvm_os_dev
+  export DVM_DB_USERNAME=dvm_app
+  export DVM_DB_PASSWORD="$(cat .secrets/app)"
+  cd backend
+  DVM_TEST_POSTGRES=true ./mvnw clean verify
+  java -jar target/dvm-os-0.1.0.jar --spring.profiles.active=local
+)
+```
+
+Confira `curl -fsS http://127.0.0.1:8080/actuator/health`. Encerre o processo com Ctrl+C. O banco permanece independente. Sem DVM_TEST_POSTGRES=true, DB02 e DB07 são ignorados. Com a opção ativa, indisponibilidade causa falha.

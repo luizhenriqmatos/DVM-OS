@@ -144,3 +144,16 @@ SELECT current_database(), to_regclass('public.h03_probe_013') IS NULL, count(*)
 ```
 
 Ambas as leituras retornaram 13. A consulta final retornou dvm_os_dev, verdadeiro e zero tabelas de usuário. Volume preservado. O teste cobre reinício no mesmo daemon. Não cobre substituição do workspace, backup, restauração ou integração Spring.
+
+## H03-DB-03 · PROMPT 014
+
+Com JDK 21.0.13, Maven 3.9.11 via Wrapper e PostgreSQL 17.12, executar o [bloco JDBC](../README.md) com DVM_TEST_POSTGRES=true. O comando `./mvnw clean verify` aprovou os 13 testes HTTP anteriores e os quatro casos de DatabaseTests, sem falhas, erros ou omissões.
+
+| Caso | Evidência |
+|---|---|
+| DB02 | Spring local abriu conexão real como dvm_app em dvm_os_dev e SELECT 1 retornou 1 |
+| DB07 | Catálogo confirmou CONNECT, USAGE, ausência de administração, associação a papéis, CREATE, TEMP e propriedade de relações |
+| DB08 | Contexto padrão nodb sem DataSource |
+| DB09 | Porta efêmera de loopback sem resposta PostgreSQL e credencial sintética provocaram falha de inicialização esperada dentro de 15 s. Contêiner preservado |
+
+Em execução separada sem variáveis JDBC, `./mvnw -o test` aprovou 15 e ignorou DB02 e DB07. O modo offline refere-se ao Maven. O PostgreSQL permaneceu ativo. O JAR local na porta 18014 retornou apenas `{"status":"UP"}` em /actuator/health e 404 em /actuator/env, /actuator/configprops, /actuator/beans e /actuator/health/db. Consulta administrativa confirmou CREATE em dvm apenas para o migrador entre os dois novos logins, nenhum CREATE em public e zero tabelas de usuário. Não foram executadas migrações nem testes de DDL.

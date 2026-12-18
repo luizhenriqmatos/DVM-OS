@@ -72,4 +72,5 @@ Luiz Henrique aprovou tecnicamente a implementação `b365f98` após a homologa�
 
 - H03-DB-01 aprovada por Luiz Henrique.
 - H03-DB-02 implementada, aguardando aceite. PostgreSQL isolado com segredo local, autenticação TCP e persistência após reinício [verificadas](TEST_PLAN.md). Retenção entre ambientes e restauração não validadas.
-- H03-DB-03 depende de autorização para integrar o backend com acesso restrito. Não usar o superusuário na API. Migrações e testes transacionais da H03-DB continuam pendentes.
+- H03-DB-03 implementada no PROMPT 014, aguardando aceite. Perfis nodb e local, contas restritas e JDBC validados em DB02, DB07, DB08 e DB09.
+- H03-DB-04 proposta para migrações Flyway, sujeita a autorização. Testes transacionais da H03-DB continuam pendentes.
