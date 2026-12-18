@@ -73,4 +73,11 @@ Luiz Henrique aprovou tecnicamente a implementação `b365f98` após a homologa�
 - H03-DB-01 aprovada por Luiz Henrique.
 - H03-DB-02 implementada, aguardando aceite. PostgreSQL isolado com segredo local, autenticação TCP e persistência após reinício [verificadas](TEST_PLAN.md). Retenção entre ambientes e restauração não validadas.
 - H03-DB-03 implementada no PROMPT 014, aguardando aceite. Perfis nodb e local, contas restritas e JDBC validados em DB02, DB07, DB08 e DB09.
-- H03-DB-04 proposta para migrações Flyway, sujeita a autorização. Testes transacionais da H03-DB continuam pendentes.
+- H03-DB-04 implementada, aguardando aceite. V001, histórico protegido, reexecução e falha isolada validados no [plano de testes](TEST_PLAN.md). Testes de transações de negócio continuam pendentes.
+
+Luiz Henrique aprovou tecnicamente a H03-DB-03 no commit `c4e5df7`. O PROMPT 016 autorizou somente a fundação Flyway. Próxima proposta sujeita a aprovação, H03-DB-05 para testes de integração com Testcontainers.
+
+Ressalvas do PROMPT 015 mantidas para acompanhamento:
+
+- HDB-AUD-001 e 002 (médias) — acesso aos bancos auxiliares e autenticação interna por confiança.
+- HDB-AUD-003 a 005 (baixas) — margem de tempo do DB09, ampliar testes de configurações inválidas e melhorar diagnóstico sanitizado das falhas JDBC.

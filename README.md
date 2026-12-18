@@ -4,7 +4,7 @@ Plataforma em planejamento para apoiar a Diretoria de Videomonitoramento da Bahi
 
 ## Estado atual
 
-**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. Luiz Henrique aprovou tecnicamente a H03-BE, concluída no PROMPT 010 com uma API local de saúde independente. O perfil local integra PostgreSQL via JDBC. Autenticação da aplicação e migrações permanecem pendentes.
+**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. Luiz Henrique aprovou tecnicamente a H03-BE, concluída no PROMPT 010 com uma API local de saúde independente. O perfil local integra PostgreSQL via JDBC. O Flyway aplica migrações versionadas. A autenticação da aplicação permanece pendente.
 
 Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` configurada como padrão, sem branches, commits ou conteúdo disponíveis. A consulta a `core-001` retornou 404. A cópia local em `work` tinha zero objetos Git. A CORE-004 pode existir fora dos locais investigados. Se surgir uma cópia, conferir a origem antes de decidir sobre reaproveitamento.
 
@@ -118,7 +118,7 @@ Não repita em uma instalação provisionada. Com a pasta protegida já criada, 
 
 ### Verificar e iniciar com o banco provisionado
 
-Use somente o segredo da aplicação. O bloco limita as variáveis ao subprocesso. Não imprima o ambiente nem habilite logs de depuração com os segredos presentes.
+O perfil local exige o segredo da aplicação e o do migrador. A suíte completa exige Docker, a imagem do Compose disponível localmente e suporte a tmpfs. O bloco limita as variáveis ao subprocesso. Não imprima o ambiente nem habilite logs de depuração com os segredos presentes.
 
 ```bash
 (
@@ -126,10 +126,25 @@ Use somente o segredo da aplicação. O bloco limita as variáveis ao subprocess
   export DVM_DB_URL=jdbc:postgresql://127.0.0.1:5432/dvm_os_dev
   export DVM_DB_USERNAME=dvm_app
   export DVM_DB_PASSWORD="$(cat .secrets/app)"
+  export DVM_MIGRATION_USERNAME=dvm_migrator
+  export DVM_MIGRATION_PASSWORD="$(cat .secrets/migrator)"
   cd backend
   DVM_TEST_POSTGRES=true ./mvnw clean verify
   java -jar target/dvm-os-0.1.0.jar --spring.profiles.active=local
 )
 ```
 
-Confira `curl -fsS http://127.0.0.1:8080/actuator/health`. Encerre o processo com Ctrl+C. O banco permanece independente. Sem DVM_TEST_POSTGRES=true, DB02 e DB07 são ignorados. Com a opção ativa, indisponibilidade causa falha.
+Confira `curl -fsS http://127.0.0.1:8080/actuator/health`. Encerre o processo com Ctrl+C. O banco permanece independente. Sem DVM_TEST_POSTGRES=true, os testes que exigem PostgreSQL são ignorados. Com a opção ativa, indisponibilidade causa falha.
+
+## Migrações locais · H03-DB-04
+
+O comando de verificação acima e cada início em `local` podem aplicar migrações pendentes em `dvm_os_dev`. Revise o SQL antes da execução. Com o perfil padrão `nodb`, use `cd backend && ./mvnw clean verify` sem variáveis DVM para a regressão parcial. Não use essa execução como homologação completa.
+
+Crie scripts em `backend/src/main/resources/db/migration` com versão crescente, por exemplo `V001__initialize_schema.sql`. Nunca edite um script aplicado. A V001 confirma a identidade, o banco e o esquema existentes. O Flyway cria apenas seu histórico. Para conferir a execução sem exibir segredos, use na raiz:
+
+```sh
+docker compose exec -T postgres psql -U dvm_migrator -d dvm_os_dev \
+  -c 'SELECT version, script, checksum, installed_by, success FROM dvm.flyway_schema_history ORDER BY installed_rank'
+```
+
+Se houver divergência, interrompa a execução e confira a versão do código e o histórico. Não faça limpeza, baseline ou reparo automático.

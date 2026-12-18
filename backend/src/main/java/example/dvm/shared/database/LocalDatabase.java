@@ -3,6 +3,9 @@ package example.dvm.shared.database;
 import java.sql.SQLException;
 
 import com.zaxxer.hikari.HikariDataSource;
+import org.flywaydb.core.Flyway;
+import org.flywaydb.core.api.migration.JavaMigration;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
@@ -41,6 +44,27 @@ class LocalDatabase {
             pool.close();
             throw new IllegalStateException("Local database verification failed");
         }
+    }
+
+    @Bean(initMethod = "migrate")
+    Flyway flyway(HikariDataSource applicationPool, Environment environment,
+                  ObjectProvider<JavaMigration> javaMigrations) {
+        String user = environment.getRequiredProperty("DVM_MIGRATION_USERNAME");
+        String password = environment.getRequiredProperty("DVM_MIGRATION_PASSWORD");
+        if (!"dvm_migrator".equals(user) || password.isBlank()) {
+            throw new IllegalStateException("Invalid migration credentials");
+        }
+
+        return Flyway.configure()
+                .dataSource(applicationPool.getJdbcUrl(), user, password)
+                .defaultSchema("dvm").schemas("dvm").table("flyway_schema_history")
+                .locations("classpath:db/migration").failOnMissingLocations(true)
+                .javaMigrations(javaMigrations.stream().toArray(JavaMigration[]::new))
+                .validateMigrationNaming(true).validateOnMigrate(true)
+                .ignoreMigrationPatterns(new String[0])
+                .createSchemas(false).cleanDisabled(true)
+                .baselineOnMigrate(false).outOfOrder(false)
+                .load();
     }
 
     private static void verify(HikariDataSource pool) throws SQLException {

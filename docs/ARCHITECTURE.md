@@ -134,10 +134,18 @@ A imagem lê POSTGRES_PASSWORD_FILE de uma montagem somente leitura. O arquivo l
 
 ## H03-DB-03 · Conexão JDBC
 
-O Spring Boot 4.2.1 gerencia spring-boot-starter-jdbc, Spring JDBC 7.1.1, HikariCP 7.1.0 e org.postgresql:postgresql 42.7.15 em runtime. Sem JPA, Flyway ou inicialização SQL automática.
+O Spring Boot 4.2.1 gerencia spring-boot-starter-jdbc, Spring JDBC 7.1.1, HikariCP 7.1.0 e org.postgresql:postgresql 42.7.15 em runtime. Sem JPA ou inicialização automática por schema.sql e data.sql.
 
-A criação automática de DataSource fica desativada. Apenas LocalDatabase em shared/database cria o pool no perfil local, rejeitando a combinação com nodb, perfil padrão. As três variáveis do [README](../README.md) são obrigatórias. A URL aceita apenas loopback IPv4, porta explícita e dvm_os_dev sem parâmetros. O pool usa até três conexões, espera de 4 s por conexão, timeout TCP de conexão de 3 s e leitura de 5 s. Não são um limite global de inicialização.
+A criação automática de DataSource fica desativada. Apenas LocalDatabase em shared/database cria o pool no perfil local, rejeitando a combinação com nodb, perfil padrão. As três variáveis JDBC do [README](../README.md) são obrigatórias. A URL aceita apenas loopback IPv4, porta explícita e dvm_os_dev sem parâmetros. O pool usa até três conexões, espera de 4 s por conexão, timeout TCP de conexão de 3 s e leitura de 5 s. Não são um limite global de inicialização.
 
 Antes de liberar o pool, a aplicação executa SELECT 1 e valida banco, usuário, esquema e atributos administrativos. Uma falha encerra a inicialização sem fallback. O Actuator mantém apenas saúde agregada. A conta da aplicação não pode ser substituída pelo provisionador ou migrador.
 
 O provisionador é dono de dvm. Em dvm_os_dev retiramos CONNECT e TEMPORARY de PUBLIC, pois privilégios herdados permitiriam tabelas temporárias. Ambos os logins receberam CONNECT e USAGE em dvm, apenas dvm_migrator recebeu CREATE no esquema. Nenhum é membro de outros papéis ou recebe administração. Os privilégios padrão em outros bancos do cluster ficaram intactos. Os arquivos locais 600 são a origem dos segredos. Proteger também o ambiente do processo. Não há tabelas de negócio nem permissões DML definidas.
+
+## H03-DB-04 · Migrações
+
+O Spring Boot 4.2.1 gerencia flyway-core e flyway-database-postgresql 12.11.0. A API direta dispensa o starter e mantém a inicialização explícita em LocalDatabase. O bean Flyway depende do pool já validado de dvm_app. Reutiliza apenas a URL local e abre conexões próprias com DVM_MIGRATION_USERNAME obrigatório igual a dvm_migrator e DVM_MIGRATION_PASSWORD externo. O processo local tem acesso às duas credenciais. Os limites do pool Hikari não se aplicam à conexão do Flyway.
+
+Em local, o método de inicialização migrate valida nomes e histórico, inclusive versões futuras desconhecidas, e aplica scripts pendentes de classpath:db/migration em ordem crescente. Uma falha cancela a inicialização. Clean, baseline automático, execução fora de ordem e criação de esquemas estão desabilitados. Em nodb não há bean de conexão ou migração. O histórico dvm.flyway_schema_history pertence ao migrador. V001 verifica o contexto sem recriar dvm ou definir estruturas de negócio.
+
+Conceder DML por objeto em migrações futuras conforme cada contrato. Evitar concessões gerais que incluam o histórico. A V001 não concede privilégios. Nenhum ajuste nos demais bancos do cluster. Antes de compartilhar o ambiente, revisar o CONNECT herdado em postgres e template1 e as regras trust internas ao contêiner.

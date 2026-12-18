@@ -157,3 +157,18 @@ Com JDK 21.0.13, Maven 3.9.11 via Wrapper e PostgreSQL 17.12, executar o [bloco 
 | DB09 | Porta efêmera de loopback sem resposta PostgreSQL e credencial sintética provocaram falha de inicialização esperada dentro de 15 s. Contêiner preservado |
 
 Em execução separada sem variáveis JDBC, `./mvnw -o test` aprovou 15 e ignorou DB02 e DB07. O modo offline refere-se ao Maven. O PostgreSQL permaneceu ativo. O JAR local na porta 18014 retornou apenas `{"status":"UP"}` em /actuator/health e 404 em /actuator/env, /actuator/configprops, /actuator/beans e /actuator/health/db. Consulta administrativa confirmou CREATE em dvm apenas para o migrador entre os dois novos logins, nenhum CREATE em public e zero tabelas de usuário. Não foram executadas migrações nem testes de DDL.
+
+## H03-DB-04 · PROMPT 016
+
+Executar o [bloco completo do README](../README.md) com DVM_TEST_POSTGRES=true e as duas identidades. A integração requer Docker CLI, imagem PostgreSQL 17.12 do Compose em cache e portas efêmeras locais. O auxiliar DisposablePostgres inicia duas instâncias sucessivas com tmpfs, credenciais aleatórias e remoção automática ao parar. Se a execução for interrompida externamente, conferir se sobraram contêineres. Não reutilizar o volume compartilhado para falhas.
+
+Resultado de `./mvnw clean verify` com Java 21.0.13 e Maven 3.9.11 em 40,109 s. Passaram 13 testes de aplicação/HTTP, 4 de JDBC e 4 de Flyway. Zero falhas, erros ou omissões. Não há suíte unitária pura separada.
+
+| Teste Flyway | Evidência |
+|---|---|
+| nodbHasNoMigrationInfrastructure | Contexto sem DataSource nem Flyway |
+| db03FirstRunAndRepeat | Base descartável vazia recebeu V001 pelo migrador. Segunda execução aplicou zero. Cópia divergente detectada como CHECKSUM_MISMATCH. DDL da aplicação recusado com SQLSTATE 42501 |
+| db04ValidatesChecksumsAndProtectsHistory | Validação real sem pendências. Aplicação sem CREATE em dvm ou privilégios de tabela no histórico do migrador |
+| invalidMigrationStopsLocalStartup | Migração Java exclusiva do teste isolado chamou função inexistente. SQLSTATE 42883, rollback e inicialização cancelada |
+
+No banco compartilhado, uma linha bem-sucedida para V001, checksum `-1716768693`, instalada por dvm_migrator. Única tabela de usuário, dvm.flyway_schema_history. O JAR em local confirmou histórico atualizado. Nos dois perfis, /actuator/health retornou HTTP 200 apenas com status UP. Os caminhos de Actuator health/db, env, beans, configprops e flyway retornaram 404. Não houve teste de restauração ou concessão de DML operacional.
