@@ -106,3 +106,19 @@ export MAVEN_USER_HOME=/tmp/dvm8/m2
 export MAVEN_OPTS=-Dmaven.repo.local=/tmp/dvm8/repository
 export MAVEN_ARGS="-s /tmp/dvm8/settings.xml -B -ntp"
 ```
+
+## H03-BE · Aceite e regressão do PROMPT 010
+
+Na homologação do PROMPT 009, o JAR iniciou sem banco e escutou em 127.0.0.1:8080. A saúde retornou 200 com apenas o estado UP. A regressão automatizada após o aceite técnico de Luiz Henrique repetiu a inicialização em porta aleatória sem DataSource e ampliou BE06.
+
+| Novo caso | Contrato verificado |
+|---|---|
+| POST /actuator/health | 405, Allow igual a GET e Problem Details |
+| GET /actuator/health com Accept text/plain | 406 com Problem Details |
+| GET /actuator/health com Accept invalido | 406. Na homologação, a negociação impediu a serialização. Aceitar corpo vazio ou validar Problem Details quando houver corpo. |
+| GET /actuator/beans | 404 com Problem Details |
+| GET /actuator/metrics | 404 com Problem Details |
+
+Os corpos de erro verificados usam `application/problem+json` e apenas status e título. Em Linux com JDK 21, `./mvnw clean verify` e os dois builds limpos de `./verify-build.sh` passaram. Cada ciclo executou os mesmos 13 casos (8 anteriores e 5 novos), sem falhas, erros ou omissões. O segundo build do script usou Maven offline. Ambos os JARs tiveram SHA-256 `48a76bf9c5748f1e9398803d98534a4726fe36837d1ff161154cf5a803634602`.
+
+O resultado vale para o ambiente testado. Não comprova execução no Windows, reprodutibilidade entre plataformas ou segurança em produção. Ver HBE-001 a HBE-006 no [backlog](BACKLOG.md).

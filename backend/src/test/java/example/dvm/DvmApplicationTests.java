@@ -30,10 +30,17 @@ class DvmApplicationTests {
     @Value("${local.server.port}")
     int port;
 
+    private HttpRequest.Builder request(String path) {
+        return HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
+                .timeout(Duration.ofSeconds(5));
+    }
+
+    private HttpResponse<String> send(HttpRequest.Builder builder) throws IOException, InterruptedException {
+        return CLIENT.send(builder.build(), HttpResponse.BodyHandlers.ofString());
+    }
+
     private HttpResponse<String> get(String path) throws IOException, InterruptedException {
-        var request = HttpRequest.newBuilder(URI.create("http://127.0.0.1:" + port + path))
-                .timeout(Duration.ofSeconds(5)).GET().build();
-        return CLIENT.send(request, HttpResponse.BodyHandlers.ofString());
+        return send(request(path).GET());
     }
 
     @Test
@@ -62,15 +69,40 @@ class DvmApplicationTests {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"/ausente", "/actuator", "/actuator/env", "/actuator/configprops"})
+    @ValueSource(strings = {"/ausente", "/actuator", "/actuator/env", "/actuator/configprops",
+            "/actuator/beans", "/actuator/metrics"})
     void be06ReturnsSafeProblemDetails(String path) throws Exception {
         var response = get(path + "?trace=true&message=true");
-        assertThat(response.statusCode()).isEqualTo(404);
+        assertProblem(response, 404, "Not Found");
+    }
+
+    @Test
+    void be06RejectsPostAndPreservesAllow() throws Exception {
+        var response = send(request("/actuator/health").POST(HttpRequest.BodyPublishers.noBody()));
+        assertProblem(response, 405, "Method Not Allowed");
+        assertThat(response.headers().allValues("Allow")).containsExactly("GET");
+    }
+
+    @Test
+    void be06RejectsUnsupportedRepresentation() throws Exception {
+        var response = send(request("/actuator/health").header("Accept", "text/plain").GET());
+        assertProblem(response, 406, "Not Acceptable");
+    }
+
+    @Test
+    void be06MalformedAcceptMayPreventResponseSerialization() throws Exception {
+        var response = send(request("/actuator/health").header("Accept", "invalido").GET());
+        assertThat(response.statusCode()).isEqualTo(406);
+        if (!response.body().isEmpty()) {
+            assertProblem(response, 406, "Not Acceptable");
+        }
+    }
+
+    private static void assertProblem(HttpResponse<String> response, int status, String title) {
+        assertThat(response.statusCode()).isEqualTo(status);
         assertThat(response.headers().firstValue("Content-Type").orElseThrow())
                 .startsWith("application/problem+json");
-        var problem = JSON.readTree(response.body());
-        assertThat(problem).isEqualTo(JSON.readTree("""
-                {"title":"Not Found","status":404}
-                """));
+        assertThat(JSON.readTree(response.body())).isEqualTo(
+                JSON.createObjectNode().put("status", status).put("title", title));
     }
 }

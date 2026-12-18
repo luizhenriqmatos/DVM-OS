@@ -25,7 +25,7 @@ P0 identifica pré-requisitos, P1 o primeiro fluxo, P2 extensões e P3 evoluçã
 | Base | H02 · Como gestor, quero definir quem pode consultar e alterar ativos e chamados | P0 | H01 | Validar matriz por ação e escopo, classificação dos campos e casos de negação com os responsáveis | Proposta |
 | Base | H03 · Como desenvolvedor, quero reproduzir as fundações técnicas | P0 | H01 | Concluir e registrar separadamente os três incrementos abaixo, com versões e comandos reproduzíveis | Proposta |
 | Interface | H03-FE · Como usuário, quero navegar pela estrutura inicial | P0 | H01, autorização técnica | Demonstrar FE01–FE06 do plano de testes sem API ou banco, com lockfile e instruções verificadas | Concluída |
-| API | H03-BE · Como desenvolvedor, quero validar a API isolada | P0 | H01, autorização técnica | Compilar, iniciar sem banco ou frontend e verificar resposta HTTP 200 com JSON de estado sem dados internos e 404 para rota desconhecida | Em revisão |
+| API | H03-BE · Como desenvolvedor, quero validar a API isolada | P0 | H01, autorização técnica | Compilar, iniciar sem banco ou frontend e verificar resposta HTTP 200 com JSON de estado sem dados internos e 404 para rota desconhecida | Concluída |
 | Dados | H03-DB · Como desenvolvedor, quero evoluir o esquema de forma reproduzível | P0 | H03-BE, autorização para banco isolado | Migrar base vazia, reaplicar sem mudanças e testar gravação, leitura e reversão transacional com dados fictícios | Proposta |
 | Acesso | H04 · Como usuário, quero acessar apenas recursos autorizados | P0 | H02, H03, provedor definido | Validar acesso permitido, sessão expirada e recusa de consulta e escrita fora do escopo, com auditoria | Proposta |
 | Inventário | H05 · Como técnico, quero registrar e localizar um ativo (RF01) | P1 | H04 | Consultar o cadastro persistido, rejeitar ID duplicado e ocultar campos restritos | Proposta |
@@ -49,8 +49,21 @@ O PROMPT 005 identificou seis pendências na base `f379456`. O PROMPT 006 tratou
 
 ## H03-FE · PROMPT 007 · Concluída
 
-Luiz Henrique aceitou a fundação do frontend (`f379456`) e as correções da homologação (`f3bfcfe`). O aceite cobre FE01–FE06 no escopo validado. Os 11 subsistemas continuam provisórios, sem funções operacionais, autenticação, backend ou banco. A avaliação de acessibilidade permanece parcial, com verificações adicionais previstas no [plano de testes](TEST_PLAN.md). H03-BE e H03-DB continuam pendentes.
+Luiz Henrique aceitou a fundação do frontend (`f379456`) e as correções da homologação (`f3bfcfe`). O aceite cobre FE01–FE06 no escopo validado. Os 11 subsistemas continuam provisórios, sem funções operacionais, autenticação, backend ou banco. A avaliação de acessibilidade permanece parcial, com verificações adicionais previstas no [plano de testes](TEST_PLAN.md). Naquele aceite, H03-BE e H03-DB permaneciam pendentes.
 
-## H03-BE · PROMPT 008 · Em revisão
+## H03-BE · PROMPT 008 · Implementação
 
-Luiz Henrique autorizou a fundação do backend. A entrega inclui servidor HTTP local independente, saúde agregada, erros HTTP padronizados e verificação de builds repetíveis. Os critérios BE01–BE06 têm evidência no [plano de testes](TEST_PLAN.md). Aguardando aceite. H03-DB depende de autorização separada. Nenhuma funcionalidade operacional foi iniciada.
+Luiz Henrique autorizou a fundação do backend. A entrega inclui servidor HTTP local independente, saúde agregada, erros HTTP padronizados e verificação de builds repetíveis. Os critérios BE01–BE06 têm evidência no [plano de testes](TEST_PLAN.md). H03-DB depende de autorização separada. Nenhuma funcionalidade operacional foi iniciada.
+
+## H03-BE · PROMPT 010 · Concluída
+
+Luiz Henrique aprovou tecnicamente a implementação `b365f98` após a homologação do PROMPT 009. A [regressão final](TEST_PLAN.md) preservou os oito casos originais e acrescentou cinco. O aceite cobre o desenvolvimento local isolado. H03-DB permanece proposta e requer autorização própria.
+
+| Observação | Estado e encaminhamento |
+|---|---|
+| HBE-001 | Resolvida. Os novos casos cobrem 405 e Allow, negociação 406, Accept inválido, beans e metrics. |
+| HBE-002 | Pendente. Preparar ambiente persistente para JDK, cache e configuração local do Maven. |
+| HBE-003 | Pendente. Definir política de logs para evitar dados operacionais nos caminhos registrados. |
+| HBE-004 | Pendente. Revisar o carregamento dinâmico do agente Mockito antes de atualizar o JDK. |
+| HBE-005 | Pendente. Tornar a comparação de builds multiplataforma e independente do nome fixo do JAR. |
+| HBE-006 | Documentada e coberta. O cliente deve tratar 406 mesmo quando o corpo estiver vazio. |

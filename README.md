@@ -4,7 +4,7 @@ Plataforma em planejamento para apoiar a Diretoria de Videomonitoramento da Bahi
 
 ## Estado atual
 
-**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. A H03-BE acrescenta uma API local de saúde independente. Autenticação e persistência permanecem pendentes.
+**Decisão aprovada no PROMPT 003.** Luiz Henrique aprovou a investigação H01 e a reconstrução controlada da fundação técnica. O PROMPT 004-B autorizou a H03-FE. O frontend foi aceito no PROMPT 007 com 11 páginas provisórias, busca local e navegação responsiva. Luiz Henrique aprovou tecnicamente a H03-BE, concluída no PROMPT 010 com uma API local de saúde independente. Autenticação e persistência permanecem pendentes.
 
 Na H01, o GitHub confirmou a existência de `luizhenriqmatos/DVM-OS` com `main` configurada como padrão, sem branches, commits ou conteúdo disponíveis. A consulta a `core-001` retornou 404. A cópia local em `work` tinha zero objetos Git. A CORE-004 pode existir fora dos locais investigados. Se surgir uma cópia, conferir a origem antes de decidir sobre reaproveitamento.
 
@@ -60,3 +60,5 @@ java -jar target/dvm-os-0.1.0.jar
 Em outro terminal, execute `curl -i http://127.0.0.1:8080/actuator/health`. Quando saudável, a aplicação retorna HTTP 200 e `{"status":"UP"}`. Esse é o único endpoint publicado intencionalmente. Use Ctrl+C para encerrar. Para desenvolvimento, também é possível iniciar com `./mvnw spring-boot:run`. No Windows, use `mvnw.cmd`.
 
 O backend se destina a desenvolvimento isolado. Mantenha a escuta local. Não há autenticação ou chamadas operacionais. Consulte a [matriz técnica](docs/ARCHITECTURE.md) e a [verificação de reprodutibilidade](docs/TEST_PLAN.md).
+
+A [regressão HTTP](docs/TEST_PLAN.md) cobre 13 casos no total, incluindo indisponibilidade de endpoints administrativos, método não permitido e negociação de conteúdo. Um `Accept` malformado pode resultar em HTTP 406 sem corpo. Consulte as [pendências da homologação](docs/BACKLOG.md) antes de ampliar o uso além do ambiente local. A execução no Windows e a segurança para produção não foram validadas.
