@@ -95,3 +95,9 @@ Consultar as [evidências de regressão](TEST_PLAN.md). Retenção entre ambient
 | HDB-AUD-008 | Baixa | Reavaliar as responsabilidades de LocalDatabase antes de JPA. |
 | HDB-AUD-009 | Baixa | Alinhar as permissões de CONNECT entre bancos descartáveis e desenvolvimento. |
 | HDB-AUD-010 | Baixa | Separar os cenários de primeira execução, repetição, checksum e DDL no DB03. |
+
+### H03-DB-05 · em desenvolvimento
+
+- 05.1 aprovada. Prova Testcontainers com Docker rootless e portas locais.
+- 05.2 implementada, aguardando aceite. [Evidências](TEST_PLAN.md) de provisionamento e limites de espera para HDB-AUD-006 e HDB-AUD-009. Manter os achados rastreados até homologação.
+- 05.3 proposta. Isolar DB02, DB07 e DB04 e separar a execução Maven das integrações. A homologação completa permanece pendente.
