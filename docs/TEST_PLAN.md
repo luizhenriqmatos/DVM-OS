@@ -179,3 +179,26 @@ Luiz Henrique aceitou H03-DB-01, H03-DB-02, H03-DB-03 e H03-DB-04 como concluíd
 
 - Backend com integração habilitada e Maven offline. `./mvnw clean verify` concluiu em 37,134 s com BUILD SUCCESS. Passaram 13 testes HTTP/aplicação, 4 JDBC e 4 Flyway, totalizando 21 sem falhas, erros ou omissões. A exceção autorizada para criação de bancos e ajustes de permissões se limitou às duas instâncias descartáveis da suíte.
 - Frontend em cópia temporária com dependências existentes. Passaram `npm run typecheck`, `npm run lint`, os 21 testes de `npm test` e `npm run build`. O script `python3 src/test/browser_focus.py` passou em Chromium 156 nas larguras 1440, 768 e 360 px, usando o preview local com HTML idêntico ao build.
+
+## H03-DB-05 · suíte descartável autorizada
+
+Escopo aprovado: somente testes de persistência com PostgreSQL 17 descartável, dados fictícios e perfil Maven opt-in. Nenhuma infraestrutura institucional, migração em banco compartilhado, publicação ou alteração de V001 autorizada. A implementação fica pendente de aceite até apuração da execução.
+
+```sh
+cd backend
+./mvnw -B -ntp -Ppostgres-it clean verify
+```
+
+Requer JDK 21, Docker local e acesso à imagem PostgreSQL 17.12 fixada pelo digest do Compose. Cada caso inicia um contêiner novo, com volume efêmero, porta dinâmica em loopback, credenciais aleatórias e sem reutilização. O perfil não depende de variáveis DVM; não defina DVM_TEST_POSTGRES=true nesta execução, pois a suíte histórica usa um banco compartilhado fornecido por variáveis. No Windows, use mvnw.cmd. A falta de Docker provoca falha, não omissão da suíte Failsafe. O relatório obrigatório é target/failsafe-reports/TEST-example.dvm.PersistenceIT.xml.
+
+| Caso | Resultado obrigatório |
+|---|---|
+| Primeira execução | V001 original, uma aplicação, checksum -1716768693 e identidade dvm_migrator |
+| Repetição | Reinício da aplicação e nova migração aplicam zero alterações; validação íntegra |
+| Divergência | Cópia alterada acusa CHECKSUM_MISMATCH, original preservado |
+| Permissões | dvm_app sem DDL ou acesso ao histórico Flyway; SQLSTATE 42501 |
+| Persistência | Registro fictício confirmado; duas escritas em uma transação revertida não persistem |
+| Concorrência | Segunda inserção com mesma chave recusada com SQLSTATE 23505; uma linha final |
+| Falha na migração | Migração exclusiva de teste impede inicialização |
+
+A CI de evidência é limitada à branch test/h03-db-05, sem deploy, segredos ou acesso de escrita por token. Limita o job a 15 minutos e a JVM de teste a 360 segundos. O auxiliar Docker antigo e a portabilidade de V001 continuam como achados HDB-AUD-006/007, não corrigidos nesta etapa. O caso de migração a partir de uma revisão anterior só se aplica quando houver migração seguinte autorizada. Não há homologação de dados de negócio, backup, restauração, produção ou segurança institucional.

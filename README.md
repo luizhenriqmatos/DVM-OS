@@ -152,3 +152,13 @@ docker compose exec -T postgres psql -U dvm_migrator -d dvm_os_dev \
 ```
 
 Se houver divergência, interrompa a execução e confira a versão do código e o histórico. Não faça limpeza, baseline ou reparo automático.
+
+## Testes de persistência descartáveis · H03-DB-05
+
+Para verificar a candidata sem banco compartilhado, use JDK 21, Docker local e execute em `backend/`:
+
+```sh
+./mvnw -B -ntp -Ppostgres-it clean verify
+```
+
+No Windows, use `mvnw.cmd`. Não habilite `DVM_TEST_POSTGRES` nesse procedimento. O perfil adicional usa PostgreSQL descartável e credenciais sintéticas, preserva a V001 e falha caso Docker não esteja disponível. Confira sete casos efetivamente executados sem falhas ou omissões no relatório Failsafe e o [plano de testes](docs/TEST_PLAN.md). A candidata ainda requer evidência e aceite técnico.
