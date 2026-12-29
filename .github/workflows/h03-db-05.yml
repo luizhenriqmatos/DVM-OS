@@ -1,0 +1,33 @@
+name: H03-DB-05 disposable PostgreSQL
+on:
+  push:
+    branches: [test/h03-db-05]
+permissions:
+  contents: read
+jobs:
+  postgres-integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Verify Docker and run isolated integration profile
+        working-directory: backend
+        run: |
+          docker info --format '{{.ServerVersion}}'
+          ./mvnw -B -ntp -Ppostgres-it clean verify
+      - name: Require seven executed integration tests without skips
+        working-directory: backend
+        run: |
+          python3 - <<'PY'
+          import xml.etree.ElementTree as ET
+          root = ET.parse('target/failsafe-reports/TEST-example.dvm.PersistenceIT.xml').getroot()
+          assert int(root.attrib['tests']) == 7
+          assert all(int(root.attrib[x]) == 0 for x in ('failures', 'errors', 'skipped'))
+          print('H03-DB-05: 7 actual PostgreSQL tests passed; no skips.')
+          PY
