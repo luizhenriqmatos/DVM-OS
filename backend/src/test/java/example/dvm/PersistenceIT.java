@@ -34,7 +34,8 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 /** H03-DB-05: fresh, non-reused PostgreSQL per test. No shared database variables. */
 class PersistenceIT {
     private static final DockerImageName IMAGE = DockerImageName.parse(
-            "postgres:17.12-bookworm@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85");
+            "postgres@sha256:d37cf83f425854e3332fe14def56d7f1562ee512fe7b7888b9754e3b62d32a85")
+            .asCompatibleSubstituteFor("postgres");
 
     private static final class Fixture implements AutoCloseable {
         private final PostgreSQLContainer postgres = new PostgreSQLContainer(IMAGE)
